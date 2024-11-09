@@ -1,0 +1,17 @@
+# Python/Django
+__pycache__/
+*.py[cod]
+venv/
+static/
+media/
+dump.rdb
+requirements.flag
+
+# Misc.
+.DS_Store
+.idea
+*.swp
+devsetup
+google-creds.json
+
+\.vscode/settings\.json

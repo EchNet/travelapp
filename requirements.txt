@@ -1,0 +1,11 @@
+# GENERATED FROM requirements.in.  DO NOT EDIT DIRECTLY.
+certifi==2024.8.30
+charset-normalizer==3.4.0
+idna==3.10
+importlib_metadata==8.5.0
+platformdirs==4.3.6
+requests==2.32.3
+tomli==2.0.2
+urllib3==2.2.3
+yapf==0.40.2
+zipp==3.20.2
