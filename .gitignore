@@ -5,6 +5,7 @@ venv/
 static/
 media/
 dump.rdb
+db.sqlite3
 requirements.flag
 
 # Misc.
