@@ -7,8 +7,16 @@ from pprint import pp
 # longitude = -71.75959581362851
 
 # Ravenna
-latitude = 44.4171
-longitude = 12.2003
+# latitude = 44.4171
+# longitude = 12.2003
+
+# Podunk NY
+# latitude = 42.524167
+# longitude = -76.662778
+
+# Luxembourg City
+latitude = 49.611667
+longitude = 6.131944
 
 center = GeoPoint(latitude, longitude)
 radius = 8000  # Radius in meters
