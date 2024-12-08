@@ -1,6 +1,6 @@
 from geom import GeoPoint
 from wikipedia.connectors import WikipediaApiConnector
-from pprint import pp
+from wikipedia.tasks import process_wikipedia_page_listing
 
 # Sterling
 # latitude = 42.435413649691405
@@ -21,13 +21,12 @@ longitude = 6.131944
 center = GeoPoint(latitude, longitude)
 radius = 8000  # Radius in meters
 
-points = WikipediaApiConnector.get_points_of_interest(center, radius)
+listings = WikipediaApiConnector.get_points_of_interest(center, radius)
 
-# Sort points by distance and take top 5.
-points.sort(key=lambda x: x["dist"])
-points = points[:5]
+# Sort listing by distance and take top 5.
+listings.sort(key=lambda x: x["dist"])
+listings = listings[:5]
 
 # Print points of interest ranked by distance
-for point in points:
-  point["categories"] = WikipediaApiConnector.get_page_categories(point["pageid"])
-  pp(point)
+for listing in listings:
+  process_wikipedia_page_listing(listing)

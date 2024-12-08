@@ -1,5 +1,7 @@
 import time
 
+SECONDS_PER_DAY = 60 * 60 * 24
+
 
 class WikipediaResourceState:
 
@@ -28,6 +30,10 @@ class WikipediaResourceState:
     validate_cached_property("evaluation", 15, [])
 
   @property
+  def bucket_id(self):
+    return self.bucket.id
+
+  @property
   def pageid(self):
     return self.bucket.values.get("pageid", None)
 
@@ -39,7 +45,7 @@ class WikipediaResourceState:
   def process(self):
     return self.bucket.values.get("process", None)
 
-  @process.getter
+  @process.setter
   def process(self, value):
     self.bucket.values["process"] = value
 
@@ -77,7 +83,7 @@ class WikipediaResourceState:
   def evaluation(self):
     return self.bucket.values.get("evaluation", None)
 
-  @evaluation.getter
+  @evaluation.setter
   def evaluation(self, value):
     self.bucket.values["evaluation"] = value
     self.bucket.values["evaluation_ts"] = time.time()
@@ -85,8 +91,8 @@ class WikipediaResourceState:
 
   @property
   def is_terminal(self):
-    return (self.process is None and self.is_page_content_loaded and self.is_metadata_loaded
-            and self.is_evaluation_complete)
+    return (self.process is None and self.has_page_content and self.has_categories
+            and self.has_evaluation)
 
   def save(self):
     self.bucket.save()

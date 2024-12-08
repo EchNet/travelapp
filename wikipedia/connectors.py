@@ -5,10 +5,10 @@ class WikipediaContentConnector:
   HTML_URL_FORMAT = "https://en.wikipedia.org/w/rest.php/v1/page/{}/html"
   USER_AGENT = "ech.net travel app prototype (ech@ech.net)"
 
-  @staticmethod
-  def get_page_content(title):
-    url = self.HTML_URL_FORMAT.format(title)
-    response = requests.get(url, headers={"User-Agent": self.USER_AGENT})
+  @classmethod
+  def get_page_content(cls, title):
+    url = cls.HTML_URL_FORMAT.format(title)
+    response = requests.get(url, headers={"User-Agent": cls.USER_AGENT})
     return response.text
 
 
@@ -73,8 +73,6 @@ class WikipediaApiConnector:
 
     # Expect JSON.
     category_data = cls._check_response_data_(response.json(), "query", "pages")
-    from pprint import pp
-    pp(category_data)
 
     for _pageid, pageinfo in category_data.items():
       if _pageid == str(pageid):

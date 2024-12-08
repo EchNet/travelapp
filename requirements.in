@@ -1,5 +1,10 @@
+celery
+celery[redis]
 django
 djangorestframework
+dj-database-url
+psycopg2-binary
+python-decouple
 requests
 whitenoise
 yapf

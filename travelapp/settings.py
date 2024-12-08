@@ -13,6 +13,8 @@ import os
 import sys
 
 from pathlib import Path
+from decouple import config
+from dj_database_url import parse as db_url
 
 SITE_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 APPS_ROOT = SITE_ROOT
@@ -44,6 +46,7 @@ INSTALLED_APPS = [
     'rest_framework',
     'api',
     'geom',
+    'kvs',
 ]
 
 MIDDLEWARE = [
@@ -101,11 +104,10 @@ WSGI_APPLICATION = 'travelapp.wsgi.application'
 # https://docs.djangoproject.com/en/4.2/ref/settings/#databases
 
 DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
-    }
+    "default": config("DATABASE_URL", default="postgres://127.0.0.1:5432/travelapp", cast=db_url)
 }
+DATABASES["default"]["ATOMIC_REQUESTS"] = True
+DATABASES["default"]["CONN_MAX_AGE"] = 60
 
 # Password validation
 # https://docs.djangoproject.com/en/4.2/ref/settings/#auth-password-validators
@@ -145,3 +147,33 @@ STATIC_URL = 'static/'
 # https://docs.djangoproject.com/en/4.2/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+# Logging
+
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "filters": {
+        "require_debug_true": {
+            "()": "django.utils.log.RequireDebugTrue",
+        },
+    },
+    "handlers": {
+        # Send all messages to console
+        "console": {
+            "level": "DEBUG",
+            "class": "logging.StreamHandler",
+        },
+    },
+    "loggers": {
+        # This is the "catch all" logger
+        "": {
+            "handlers": [
+                "console",
+            ],
+            "level": "DEBUG",
+            "propagate": True,
+            "filters": ["require_debug_true"]
+        },
+    }
+}
