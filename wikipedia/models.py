@@ -1,6 +1,7 @@
 import time
+from django.conf import settings
 
-SECONDS_PER_DAY = 60 * 60 * 24
+SECONDS_PER_DAY = 1 if settings.DEBUG else (60 * 60 * 24)
 
 
 class WikipediaResourceState:

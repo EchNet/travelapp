@@ -16,6 +16,12 @@ from pathlib import Path
 from decouple import config
 from dj_database_url import parse as db_url
 
+# Environment
+ENV = config("ENV", default="local")
+TESTING = len(sys.argv) > 1 and sys.argv[1] == "test"
+ENV_IS_PRODUCTION_LIKE = ENV in ["staging", "production"]
+DEBUG = config("DEBUG", cast=bool, default=(not ENV_IS_PRODUCTION_LIKE))
+
 SITE_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 APPS_ROOT = SITE_ROOT
 sys.path.insert(0, APPS_ROOT)
@@ -28,9 +34,6 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 # SECURITY WARNING: keep the secret key used in production secret!
 SECRET_KEY = 'django-insecure-u4z6n=0u))e-k@dqn(f*0wkca2dpkd1p-eiw=gfd_a+^guas5r'
-
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
 
 ALLOWED_HOSTS = []
 
@@ -47,6 +50,7 @@ INSTALLED_APPS = [
     'api',
     'geom',
     'kvs',
+    'ai',
 ]
 
 MIDDLEWARE = [
@@ -82,7 +86,7 @@ TEMPLATES = [
 
 # Static files
 
-SERVE_MEDIA = DEBUG
+SERVE_MEDIA = True
 MEDIA_URL = "/media/"
 MEDIA_ROOT = os.path.join(SITE_ROOT, "media")
 
@@ -161,7 +165,7 @@ LOGGING = {
     "handlers": {
         # Send all messages to console
         "console": {
-            "level": "DEBUG",
+            "level": "INFO",
             "class": "logging.StreamHandler",
         },
     },
@@ -171,7 +175,7 @@ LOGGING = {
             "handlers": [
                 "console",
             ],
-            "level": "DEBUG",
+            "level": "INFO",
             "propagate": True,
             "filters": ["require_debug_true"]
         },

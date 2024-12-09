@@ -3,6 +3,7 @@ celery[redis]
 django
 djangorestframework
 dj-database-url
+openai
 psycopg2-binary
 python-decouple
 requests

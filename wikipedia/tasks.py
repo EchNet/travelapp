@@ -4,6 +4,7 @@ import logging
 from kvs.models import Bucket
 from wikipedia.connectors import WikipediaApiConnector, WikipediaContentConnector
 from wikipedia.models import WikipediaResourceState
+from ai.assistants import TravelAssistant
 
 ASYNC = False
 
@@ -39,6 +40,8 @@ def process_wikipedia_resource(bucket):
         load_evaluation(state)
     except Exception as e:
       logger.exception("An error occurred in %s: %s", state.process, e)
+      if not ASYNC:
+        return
     update_process_state(state, None)
     if state.is_terminal:
       signal_resource_ready(state)
@@ -61,7 +64,8 @@ def load_categories(state):
 def load_evaluation(state):
   logger.info(f"load evaluation")
   update_process_state(state, "load evaluation")
-  state.evaluation = "TBD"
+  state.evaluation = TravelAssistant("user_12345").evaluate_page_content(
+      state.title, state.page_content)
 
 
 def update_process_state(state, process):
@@ -70,8 +74,8 @@ def update_process_state(state, process):
 
 
 def signal_resource_ready(state):
-  from pprint import pp
-  pp(state.bucket.values)
+  logger.info(f"RESOURCE READY {state.title}")
+  print(state.bucket.values["evaluation"])
 
 
 def continue_processing(state):
