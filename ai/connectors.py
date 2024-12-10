@@ -1,3 +1,4 @@
+import io
 import openai
 import requests
 
@@ -68,7 +69,7 @@ class ChatConnector:
   @classmethod
   def upload_file(cls, file_path, purpose="assistants"):
     with open(file_path, "rb") as f:
-      return cls.upload_bytes(f, purpose)
+      return openai.files.create(file=f, purpose=purpose)
 
   # Upload a string as a file.
   @classmethod
@@ -77,8 +78,8 @@ class ChatConnector:
 
   # Upload a byte array as a file.
   @classmethod
-  def upload_bytes(cls, file, purpose="assistants"):
-    return openai.files.create(file=file, purpose=purpose)
+  def upload_bytes(cls, bytes, purpose="assistants"):
+    return openai.files.create(file=io.BytesIO(bytes), purpose=purpose)
 
   # Delete a file.
   @classmethod
@@ -139,6 +140,11 @@ class ChatMessage:
 
   def to_json(self):
 
+    json = {
+        "role": self.role,
+        "content": self.content,
+    }
+
     def format_attachment(file_id):
       return {
           "file_id": file_id,
@@ -147,15 +153,12 @@ class ChatMessage:
           }],
       }
 
-    attachments = None
     if len(self.attachments):
-      attachments = [format_attachment(file_id) for file_id in self.attachments]
+      json.update({
+          "attachments": [format_attachment(file_id) for file_id in self.attachments],
+      })
 
-    return {
-        "role": self.role,
-        "content": self.content,
-        "attachments": attachments,
-    }
+    return json
 
   def add_to_thread(self, thread):
     json = self.to_json()

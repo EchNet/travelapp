@@ -2,7 +2,6 @@ from django.core.management.base import BaseCommand, CommandError
 from django.conf import settings
 
 from geom import GeoPoint
-from ai.assistants import TravelAssistant
 from wikipedia.connectors import WikipediaApiConnector
 from wikipedia.tasks import process_wikipedia_page_listing
 
@@ -29,10 +28,6 @@ class Command(BaseCommand):
   def handle(self, *args, **options):
     center = GeoPoint(latitude, longitude)
     radius = 5000  # Radius in meters
-
-    ta = TravelAssistant("user_123")
-    ta.purge_old_threads()
-    ta.purge_old_assistants()
 
     listings = WikipediaApiConnector.get_points_of_interest(center, radius)
 
