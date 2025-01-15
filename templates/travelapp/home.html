@@ -2,172 +2,131 @@
 <head>
 <title>WHAT HAVE WE HERE?</title>
 
-<script src="//code.jquery.com/jquery-1.12.0.min.js"></script>
+<!--
+Startup state:
+  Show a splashscreen 
+  Wait a few seconds before transitioning to....
+
+Wait for location state.  Maybe this is just splash with a message box...
+
+ShowError eliminates the message box.
+  - If error prevents app from getting to "show nearby items" state, then offer a "Retry" button.
+
+Make location fetching periodic and decouple it from startup code.
+-->
 
 <script type="text/javascript">
-  (function(g, $) {
+  document.addEventListener("DOMContentLoaded", () => {
+    const API_URL = "//{{ API_HOST }}/api";
+    const WEBSOCKET_URL = "wss://{{ API_HOST }}/ws";
+    const STARTUP_STATE = "startup";
+    const NOT_SUPPORTED_STATE = "not supported";
+    const QUERYING_STATE = "querying";
+    const PULLING_STATE = "pulling";
 
-    function getLocation(callback) {
-      var geolocation = g.navigator.geolocation;
-      if (!geolocation) {
-        return false;
+    let websocket = null;
+    let heartbeatInterval = null;
+
+    function detectLocationAndGo() {
+      showState(STARTUP_STATE);
+      if (!navigator.geolocation) {
+        showState(NOT_SUPPORTED_STATE);
       }
-      geolocation.getCurrentPosition(function(position) {
-        callback(null, [ position.coords.longitude, position.coords.latitude ]);
-      }, function(error) {
-        callback(error);
-      });
-      return true;
-    }
-
-    function printLocation(geoloc) {
-      return geoloc[1] + "," + geoloc[0];
-    }
-
-    function queryLocation(geoloc) {
-      var data = { lat: geoloc[1], long: geoloc[0] };
-      var hash = g.location.hash;
-      if (hash) {
-        hash = hash.substring(1);
-        if (hash && hash.length) {
-          data.hash = hash;
-        }
-      }
-      return $.ajax({
-        method: "GET",
-        url: "/whwh",
-        data: data,
-        dataType: "json"
-      });
-    }
-
-    function renderOne(result, $container) {
-      $container
-        .append($("<div>")
-          .attr("class", "result")
-          .append($("<a>")
-            .attr("class", "result")
-            .attr("href", result.url)
-            .attr("target", "_new")
-            .text(result.title))
-          .append($("<span>")
-            .css("display", "none")
-            .text(" at " + printLocation(result.loc)))
-          .append($("<span>")
-            .attr("class", "result")
-            .text(", distance " + result.d + " meter" + (result.d == 1 ? "" : "s"))));
-    }
-
-    function renderFlatResults(results, $container) {
-      for (var i = 0; i < results.length; ++i) {
-        renderOne(results[i], $container);
-      }
-    }
-
-    function renderTieredResults(results, $container) {
-      var tiers = [ 80, 1000, 3000 ];
-      var i = 0;
-      var t = 0;
-      var totalCount = 0;
-
-      function heading() {
-        if (t == 1 && totalCount) {
-          return "We also have, a short distance away...";
-        }
-        else if (t == 1) {
-          return "... but we do have, a short distance away...";
-        }
-        else if (t == 2 && totalCount) {
-          return "... and you might wish to walk to these places...";
-        }
-        else if (t == 2) {
-          return "... but you might wish to walk to these places...";
-        }
-        else {
-          return "What we have right here...";
-        }
-      }
-
-      for (; t < tiers.length; ++t) {
-        var trDiv = $("<div>").attr("class", "tier-results");
-        var count = 0;
-        while (i < results.length && results[i].d <= tiers[t]) {
-          renderOne(results[i], trDiv);
-          ++i;
-          ++count;
-        }
-
-        var tDiv = $("<div>").attr("class", "tier");
-        if (count == 0) {
-          if (t == 0) {
-            tDiv.append($("<div>")
-              .attr("class", "tier-heading")
-              .append($("<span>")
-                .attr("class", "tier-heading")
-                .text("Sorry, there's nothing right here.")));
+      else {
+        navigator.geolocation.getCurrentPosition(
+          (position) => {
+            const latitude = position.coords.latitude;
+            const longitude = position.coords.longitude;
+            console.log(latitude, longitude);
+            queryLocationAndGo(latitude, longitude);
+          },
+          (error) => {
+            showError("Sorry, we're not able to determine your location.", error, true);
           }
-        }
-        else {
-          tDiv.append($("<div>")
-            .attr("class", "tier-heading")
-            .append($("<span>")
-              .attr("class", "tier-heading")
-              .text(heading())));
-          tDiv.append(trDiv);
-        }
-        $container.append(tDiv);
-        totalCount += count;
+        );
       }
     }
 
-    g.whwh = {
-      getLocation: getLocation,
-      printLocation: printLocation,
-      queryLocation: queryLocation,
-      renderFlatResults: renderFlatResults,
-      renderTieredResults: renderTieredResults
+    function queryLocationAndGo(latitude, longitude) {
+      showState(QUERYING_STATE);
+      fetch(API_URL + "/revgeo", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ lat: latitude, lng: longitude }),
+      })
+      .then((response) => response.json())
+      .then((data) => {
+        console.log(data);
+        showState(PULLING_STATE, data);
+        connectWebSocketAndGo(data.pcode);
+      })
+      .catch((error) => {
+        showError("Sorry, there was an error contacting the server.", error, true);
+      });
+    }
+
+    // Function to connect via WebSocket
+    function connectWebSocketAndGo(pcode) {
+      websocket = new WebSocket(`${wsEndpoint}?pcode=${pcode}`);
+
+      websocket.onopen = () => {
+          console.log("WebSocket connection established.");
+          startHeartbeat();
+      };
+
+      websocket.onmessage = (event) => {
+        const message = JSON.parse(event.data);
+        if (message.type === "poi") {
+          console.log("Point of Interest:", message.data);
+        } else if (message.type === "end_stream") {
+          console.log("Stream ended:", message.message);
+          closeWebSocket();
+        }
+      };
+
+      websocket.onerror = (error) => {
+        showError("Oops, something happened.", error);
+      };
+
+      websocket.onclose = () => {
+        stopHeartbeat();
+      };
     };
-    
-    function showMessage(message, append) {
-      if (!append) {
-        $(".message").remove();
-      }
-      $("#ui").before($("<div>").attr("class", "message").text(message));
+
+    function showState(state) {
+      alert('show state ' + state);
     }
 
-    function initUi(data) {
-      if (data.status != "ok") {
-        showMessage("Sorry, there was a problem looking up what's here.", 1); 
-      }
-      else if (data.results && data.results.length) {
-        whwh.renderTieredResults(data.results, $("#ui"));
-      }
-      else {
-        showMessage("Sorry, there doesn't seem to be anything interesting nearby.");
+    function showError(message, error, isFatal) {
+      alert('error, see log');
+      console.error(message, error, isFatal);
+    }
+
+    function startHeartbeat() {
+      heartbeatInterval = setInterval(() => {
+        if (websocket && websocket.readyState === WebSocket.OPEN) {
+          websocket.send(JSON.stringify({ type: "ping" }));
+        }
+      }, 5000); // Send a ping every 5 seconds
+    }
+
+    function stopHeartbeat() {
+      clearInterval(heartbeatInterval);
+      heartbeatInterval = null;
+    }
+
+    function closeWebSocket() {
+      if (websocket) {
+          websocket.close();
+          websocket = null;
       }
     }
 
-    var responded = false;
-    if (whwh.getLocation(function(err, geoloc) {
-      responded = true;
-      if (err) {
-        showMessage("Sorry, there was some problem finding your location.");
-      }
-      else {
-        showMessage("You are at " + whwh.printLocation(geoloc));
-        whwh.queryLocation(geoloc)
-          .done(initUi)
-          .fail(function(hdr, error) {
-            showMessage("Sorry, there was a problem reaching the What Have We Here? server", 1); 
-          });
-      }
-    })) {
-      if (!responded) showMessage("Finding your location...");
-    }
-    else {
-      showMessage("Sorry, geolocation is not available in this browser");
-    }
-  })(window, jQuery);
+    detectLocationAndGo();
+});
+
 </script>
 <style>
 body {
