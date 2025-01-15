@@ -1,1 +1,198 @@
-<h1>HELLO</h1>
+<html>
+<head>
+<title>WHAT HAVE WE HERE?</title>
+
+<script src="//code.jquery.com/jquery-1.12.0.min.js"></script>
+
+<script type="text/javascript">
+  (function(g, $) {
+
+    function getLocation(callback) {
+      var geolocation = g.navigator.geolocation;
+      if (!geolocation) {
+        return false;
+      }
+      geolocation.getCurrentPosition(function(position) {
+        callback(null, [ position.coords.longitude, position.coords.latitude ]);
+      }, function(error) {
+        callback(error);
+      });
+      return true;
+    }
+
+    function printLocation(geoloc) {
+      return geoloc[1] + "," + geoloc[0];
+    }
+
+    function queryLocation(geoloc) {
+      var data = { lat: geoloc[1], long: geoloc[0] };
+      var hash = g.location.hash;
+      if (hash) {
+        hash = hash.substring(1);
+        if (hash && hash.length) {
+          data.hash = hash;
+        }
+      }
+      return $.ajax({
+        method: "GET",
+        url: "/whwh",
+        data: data,
+        dataType: "json"
+      });
+    }
+
+    function renderOne(result, $container) {
+      $container
+        .append($("<div>")
+          .attr("class", "result")
+          .append($("<a>")
+            .attr("class", "result")
+            .attr("href", result.url)
+            .attr("target", "_new")
+            .text(result.title))
+          .append($("<span>")
+            .css("display", "none")
+            .text(" at " + printLocation(result.loc)))
+          .append($("<span>")
+            .attr("class", "result")
+            .text(", distance " + result.d + " meter" + (result.d == 1 ? "" : "s"))));
+    }
+
+    function renderFlatResults(results, $container) {
+      for (var i = 0; i < results.length; ++i) {
+        renderOne(results[i], $container);
+      }
+    }
+
+    function renderTieredResults(results, $container) {
+      var tiers = [ 80, 1000, 3000 ];
+      var i = 0;
+      var t = 0;
+      var totalCount = 0;
+
+      function heading() {
+        if (t == 1 && totalCount) {
+          return "We also have, a short distance away...";
+        }
+        else if (t == 1) {
+          return "... but we do have, a short distance away...";
+        }
+        else if (t == 2 && totalCount) {
+          return "... and you might wish to walk to these places...";
+        }
+        else if (t == 2) {
+          return "... but you might wish to walk to these places...";
+        }
+        else {
+          return "What we have right here...";
+        }
+      }
+
+      for (; t < tiers.length; ++t) {
+        var trDiv = $("<div>").attr("class", "tier-results");
+        var count = 0;
+        while (i < results.length && results[i].d <= tiers[t]) {
+          renderOne(results[i], trDiv);
+          ++i;
+          ++count;
+        }
+
+        var tDiv = $("<div>").attr("class", "tier");
+        if (count == 0) {
+          if (t == 0) {
+            tDiv.append($("<div>")
+              .attr("class", "tier-heading")
+              .append($("<span>")
+                .attr("class", "tier-heading")
+                .text("Sorry, there's nothing right here.")));
+          }
+        }
+        else {
+          tDiv.append($("<div>")
+            .attr("class", "tier-heading")
+            .append($("<span>")
+              .attr("class", "tier-heading")
+              .text(heading())));
+          tDiv.append(trDiv);
+        }
+        $container.append(tDiv);
+        totalCount += count;
+      }
+    }
+
+    g.whwh = {
+      getLocation: getLocation,
+      printLocation: printLocation,
+      queryLocation: queryLocation,
+      renderFlatResults: renderFlatResults,
+      renderTieredResults: renderTieredResults
+    };
+    
+    function showMessage(message, append) {
+      if (!append) {
+        $(".message").remove();
+      }
+      $("#ui").before($("<div>").attr("class", "message").text(message));
+    }
+
+    function initUi(data) {
+      if (data.status != "ok") {
+        showMessage("Sorry, there was a problem looking up what's here.", 1); 
+      }
+      else if (data.results && data.results.length) {
+        whwh.renderTieredResults(data.results, $("#ui"));
+      }
+      else {
+        showMessage("Sorry, there doesn't seem to be anything interesting nearby.");
+      }
+    }
+
+    var responded = false;
+    if (whwh.getLocation(function(err, geoloc) {
+      responded = true;
+      if (err) {
+        showMessage("Sorry, there was some problem finding your location.");
+      }
+      else {
+        showMessage("You are at " + whwh.printLocation(geoloc));
+        whwh.queryLocation(geoloc)
+          .done(initUi)
+          .fail(function(hdr, error) {
+            showMessage("Sorry, there was a problem reaching the What Have We Here? server", 1); 
+          });
+      }
+    })) {
+      if (!responded) showMessage("Finding your location...");
+    }
+    else {
+      showMessage("Sorry, geolocation is not available in this browser");
+    }
+  })(window, jQuery);
+</script>
+<style>
+body {
+  font-family: Arial, Helvetica;
+}
+div {
+  margin: 8px 0px;
+}
+div.tier-results {
+  margin-left: 8px;
+}
+span.h1 {
+  color: #808;
+  font-size: 24px;
+  font-weight: bold;
+}
+span.tier-heading {
+  color: #c06;
+  font-weight: bold;
+}
+</style>
+</head>
+<body>
+<div><span class="h1">WHAT HAVE WE HERE?</span></div>
+<div class="message">Loading...</div>
+<div id="ui"></div>
+</body>
+</html>
