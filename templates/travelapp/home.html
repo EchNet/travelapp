@@ -17,8 +17,8 @@ Make location fetching periodic and decouple it from startup code.
 
 <script type="text/javascript">
   document.addEventListener("DOMContentLoaded", () => {
-    const API_URL = "//{{ API_HOST }}/api";
-    const WEBSOCKET_URL = "wss://{{ API_HOST }}/ws";
+    const REVGEO_URL = "/api/revgeo";
+    const WEBSOCKET_URL = "{{ WEBSOCKET_HOST }}/ws";
     const STARTUP_STATE = "startup";
     const NOT_SUPPORTED_STATE = "not supported";
     const QUERYING_STATE = "querying";
@@ -49,12 +49,12 @@ Make location fetching periodic and decouple it from startup code.
 
     function queryLocationAndGo(latitude, longitude) {
       showState(QUERYING_STATE);
-      fetch(API_URL + "/revgeo", {
+      fetch(REVGEO_URL, {
         method: "POST",
         headers: {
           "Content-Type": "application/json"
         },
-        body: JSON.stringify({ lat: latitude, lng: longitude }),
+        body: JSON.stringify({ latitude, longitude }),
       })
       .then((response) => response.json())
       .then((data) => {

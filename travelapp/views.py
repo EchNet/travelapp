@@ -1,9 +1,7 @@
-import json
 import logging
 
 from django.conf import settings
 from django.views.generic import TemplateView
-from rest_framework.response import Response
 
 logger = logging.getLogger(__name__)
 

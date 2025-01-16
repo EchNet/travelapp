@@ -29,7 +29,7 @@ run: build
 	$(PYTHON) ./manage.py runserver
 
 celery: build
-	$(CELERY) -A swivu worker -l debug -P solo
+	$(CELERY) -A travelapp worker -l debug -P solo
 
 celery-beat: build
-	$(CELERY) -A swivu beat -l debug
+	$(CELERY) -A travelapp beat -l debug

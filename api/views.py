@@ -1,9 +1,40 @@
 from django.shortcuts import render
-
+from geopy.geocoders import Nominatim
+import logging
+from rest_framework import status
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
 
 
 @api_view(['GET'])
 def api_home(request):
-    return Response({'message': 'Hello, World.'})
+  return Response({'message': 'Hello, World.'})
+
+
+@api_view(['POST'])
+def reverse_geo_view(request):
+  """
+    API endpoint to fetch the location name based on latitude and longitude.
+  """
+  latitude = request.data.get("latitude")
+  longitude = request.data.get("longitude")
+
+  if latitude is None or longitude is None:
+    return Response({"error": "Latitude and longitude are required."},
+                    status=status.HTTP_400_BAD_REQUEST)
+
+  # Use geopy to reverse geocode
+  geolocator = Nominatim(user_agent="TravelApp Development")
+  try:
+    location = geolocator.reverse((latitude, longitude))
+  except Exception as e:
+    return Response({
+        "error": "Geocoding failed.",
+        "details": str(e)
+    },
+                    status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
+  if location:
+    return Response(location.raw, status=status.HTTP_200_OK)
+  else:
+    return Response({"error": "Unable to determine location."}, status=status.HTTP_404_NOT_FOUND)

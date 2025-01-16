@@ -181,3 +181,12 @@ LOGGING = {
         },
     }
 }
+
+# Celery settings
+REDIS_URL = config("REDIS_URL", default="redis://localhost:6379")
+if ENV_IS_PRODUCTION_LIKE and "ssl_cert_reqs=" not in REDIS_URL:
+  REDIS_URL = f"{REDIS_URL}?ssl_cert_reqs=CERT_NONE"
+CELERY_BROKER_URL = REDIS_URL
+CELERY_ACCEPT_CONTENT = ["json"]  # Accept only JSON-serialized content
+CELERY_TASK_SERIALIZER = "json"  # Serialize tasks as JSON
+CELERY_RESULT_BACKEND = REDIS_URL
