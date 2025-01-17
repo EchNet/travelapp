@@ -16,60 +16,149 @@ Make location fetching periodic and decouple it from startup code.
 -->
 
 <script type="text/javascript">
+
+  function haversineDistance(coords1, coords2) {
+    const lat1 = coords1.latitude;
+    const lon1 = coords1.longitude;
+    const lat2 = coords2.latitude;
+    const lon2 = coords2.longitude;
+
+    const R = 6371000; // Earth's radius in meters
+
+    const toRadians = (degrees) => degrees * (Math.PI / 180);
+
+    const φ1 = toRadians(lat1);
+    const φ2 = toRadians(lat2);
+    const Δφ = toRadians(lat2 - lat1);
+    const Δλ = toRadians(lon2 - lon1);
+
+    // Haversine formula
+    const a = Math.sin(Δφ / 2) * Math.sin(Δφ / 2) +
+              Math.cos(φ1) * Math.cos(φ2) *
+              Math.sin(Δλ / 2) * Math.sin(Δλ / 2);
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+
+    return R * c; // Distance in meters
+  }
+
   document.addEventListener("DOMContentLoaded", () => {
     const REVGEO_URL = "/api/revgeo";
     const WEBSOCKET_URL = "{{ WEBSOCKET_HOST }}/ws";
+    const ONE_MINUTE = 1000 * 60;
+
     const STARTUP_STATE = "startup";
-    const NOT_SUPPORTED_STATE = "not supported";
-    const QUERYING_STATE = "querying";
-    const PULLING_STATE = "pulling";
+    const NOT_SUPPORTED_STATE = "not-supported";
+    const LISTING_STATE = "listing";
+    let uiState = null;
+
+    function showState(state) {
+      if (state !== uiState) {
+        uiState = state;
+        const appStateContainers = document.querySelectorAll(".app-state-container");
+        appStateContainers.forEach(appStateContainer => {
+          if (appStateContainer.id === `app-state-${state}`) {
+            appStateContainer.classList.remove("hidden");
+          }
+          else {
+            appStateContainer.classList.add("hidden");
+          }
+        });
+      }
+    }
+
+    let locationInterval = null;
+    const locationBeacon = (function() {
+      const DISTANCE_ZERO = 50 /* meters */;
+
+      let locationInfo = {};
+      const listeners = [];
+
+      function signal() {
+        for (var i = 0; i < listeners; ++i) {
+          listeners[i](Object.assign({}, locationInfo));
+        }
+      }
+
+      function setCoords(latitude, longitude) {
+        const coords = { latitude, longitude };
+
+        if (locationInfo.latitude == null || haversineDistance(coords, locationInfo) > DISTANCE_ZERO) {
+          locationInfo = coords;
+          signal();
+        }
+      }
+
+      function setReverse(reverse) {
+        Object.assign(locationInfo, reverse);
+        signal();
+      }
+
+      function noteError(error) {
+        console.error(error);
+        locationInfo.error = error;
+      }
+
+      function addListener(listener) {
+        listeners.push(listener);
+        return {
+          remove: function() {
+            listeners.remove(listener);
+          }
+        };
+      }
+
+      return { setCoords, setReverse, noteError, addListener };
+    })();
+
+    function startLocationInterval() {
+
+      locationBeacon.addListener((info) => {
+        if (info.latitude != null && info.address == null) {
+          setTimeout(queryLocation, 1);
+        }
+      });
+
+      function detectLocation() {
+        navigator.geolocation.getCurrentPosition(
+          (position) => {
+            locationBeacon.setCoords(position.coords);
+          },
+          (error) => {
+            locationBeacon.noteError(error);
+          }
+        );
+      }
+
+      function queryLocation(latitude, longitude) {
+        showState(QUERYING_STATE);
+        fetch(REVGEO_URL, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({ latitude, longitude }),
+        })
+        .then((response) => response.json())
+        .then((data) => {
+          console.log(data);
+          showState(PULLING_STATE, data);
+          connectWebSocketAndGo(data.pcode);
+        })
+        .catch((error) => {
+          showError("Sorry, there was an error contacting the server.", error, true);
+        });
+      }
+
+      detectLocation();
+      setInterval(detectLocation, ONE_MINUTE);
+    }
 
     let websocket = null;
     let heartbeatInterval = null;
 
-    function detectLocationAndGo() {
-      showState(STARTUP_STATE);
-      if (!navigator.geolocation) {
-        showState(NOT_SUPPORTED_STATE);
-      }
-      else {
-        navigator.geolocation.getCurrentPosition(
-          (position) => {
-            const latitude = position.coords.latitude;
-            const longitude = position.coords.longitude;
-            console.log(latitude, longitude);
-            queryLocationAndGo(latitude, longitude);
-          },
-          (error) => {
-            showError("Sorry, we're not able to determine your location.", error, true);
-          }
-        );
-      }
-    }
-
-    function queryLocationAndGo(latitude, longitude) {
-      showState(QUERYING_STATE);
-      fetch(REVGEO_URL, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({ latitude, longitude }),
-      })
-      .then((response) => response.json())
-      .then((data) => {
-        console.log(data);
-        showState(PULLING_STATE, data);
-        connectWebSocketAndGo(data.pcode);
-      })
-      .catch((error) => {
-        showError("Sorry, there was an error contacting the server.", error, true);
-      });
-    }
-
-    // Function to connect via WebSocket
-    function connectWebSocketAndGo(pcode) {
-      websocket = new WebSocket(`${wsEndpoint}?pcode=${pcode}`);
+    function startPointOfInterestFlow(locationInfo) {
+      const { latitude, longitude } = locationInfo;
+      websocket = new WebSocket(`${WEBSOCKET_URL}?latitude=${latitude}&longitude=${longitude}`);
 
       websocket.onopen = () => {
           console.log("WebSocket connection established.");
@@ -87,71 +176,90 @@ Make location fetching periodic and decouple it from startup code.
       };
 
       websocket.onerror = (error) => {
-        showError("Oops, something happened.", error);
+        alert("Web socket error");
       };
 
       websocket.onclose = () => {
         stopHeartbeat();
       };
-    };
 
-    function showState(state) {
-      alert('show state ' + state);
-    }
+      function startHeartbeat() {
+        heartbeatInterval = setInterval(() => {
+          if (websocket && websocket.readyState === WebSocket.OPEN) {
+            websocket.send(JSON.stringify({ type: "ping" }));
+          }
+        }, 5000); // Send a ping every 5 seconds
+      }
 
-    function showError(message, error, isFatal) {
-      alert('error, see log');
-      console.error(message, error, isFatal);
-    }
+      function stopHeartbeat() {
+        clearInterval(heartbeatInterval);
+        heartbeatInterval = null;
+      }
 
-    function startHeartbeat() {
-      heartbeatInterval = setInterval(() => {
-        if (websocket && websocket.readyState === WebSocket.OPEN) {
-          websocket.send(JSON.stringify({ type: "ping" }));
+      function closeWebSocket() {
+        if (websocket) {
+            websocket.close();
+            websocket = null;
         }
-      }, 5000); // Send a ping every 5 seconds
-    }
-
-    function stopHeartbeat() {
-      clearInterval(heartbeatInterval);
-      heartbeatInterval = null;
-    }
-
-    function closeWebSocket() {
-      if (websocket) {
-          websocket.close();
-          websocket = null;
       }
     }
 
-    detectLocationAndGo();
+    // MAIN PROGRAM
+
+    if (!navigator.geolocation) {
+      showState(NOT_SUPPORTED_STATE);
+    }
+    else {
+      showState(STARTUP_STATE);
+      startLocationInterval();
+      locationBeacon.addListener((locationInfo) => {
+        showState(LISTING_STATE);
+        startPointOfInterestFlow(locationInfo);
+      });
+    }
 });
 
 </script>
+
 <style>
-body {
-  font-family: Arial, Helvetica;
-}
-div {
-  margin: 8px 0px;
-}
-div.tier-results {
-  margin-left: 8px;
-}
-span.h1 {
-  color: #808;
-  font-size: 24px;
-  font-weight: bold;
-}
-span.tier-heading {
-  color: #c06;
-  font-weight: bold;
-}
+  body {
+    font-family: Arial, Helvetica;
+  }
+  body, div {
+    padding: 0;
+    margin: 0;
+  }
+  body {
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+  }
+  #app-state-startup {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-image: url('/static/img/splash.png');
+    background-size: auto 100%;
+    background-repeat: no-repeat;
+    background-position: center;
+  }
+  .hidden {
+    display: none;
+  }
 </style>
 </head>
+
 <body>
-<div><span class="h1">WHAT HAVE WE HERE?</span></div>
-<div class="message">Loading...</div>
-<div id="ui"></div>
+  <div class="app-state-container hidden" id="app-state-startup">
+  </div>
+  <div class="app-state-container hidden" id="app-state-not-supported">
+  </div>
+  <div class="app-state-container hidden" id="app-state-listing">
+    APP STATE LISTING
+  </div>
 </body>
 </html>
