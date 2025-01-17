@@ -1,18 +1,17 @@
 <html>
 <head>
-<title>WHAT HAVE WE HERE?</title>
+<title>Travel App</title>
 
 <!--
-Startup state:
-  Show a splashscreen 
-  Wait a few seconds before transitioning to....
+Add a startup message box at bottom.
 
-Wait for location state.  Maybe this is just splash with a message box...
+Add an error box with Retry button.
+
+If error prevents app from getting to "show nearby items" state, then offer a "Retry" button.
 
 ShowError eliminates the message box.
-  - If error prevents app from getting to "show nearby items" state, then offer a "Retry" button.
 
-Make location fetching periodic and decouple it from startup code.
+Externalize the stylesheet.
 -->
 
 <script type="text/javascript">
@@ -218,39 +217,9 @@ Make location fetching periodic and decouple it from startup code.
       });
     }
 });
-
 </script>
 
-<style>
-  body {
-    font-family: Arial, Helvetica;
-  }
-  body, div {
-    padding: 0;
-    margin: 0;
-  }
-  body {
-    height: 100vh;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    overflow: hidden;
-  }
-  #app-state-startup {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background-image: url('/static/img/splash.png');
-    background-size: auto 100%;
-    background-repeat: no-repeat;
-    background-position: center;
-  }
-  .hidden {
-    display: none;
-  }
-</style>
+  <link rel="stylesheet" href="/static/css/styles.css"/>
 </head>
 
 <body>
