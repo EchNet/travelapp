@@ -17,7 +17,7 @@ class TravelAssistant:
     The user will present a number of Wikipedia pages representing potential points of interest in the area.
     The HTML pages will be uploaded to the thread as HTML attachments.
 
-    You, the Traveling Photographer's Assistant, are requested to evaluate the main content of each page
+    You, the Traveling Photographer's Assistant, are requested to assess the main content of each page
     to determine if the main topic of the page represents a point of interest to photographers.
 
     If it does, write a report having the following sections.
@@ -44,30 +44,8 @@ class TravelAssistant:
     the most of their visit.
   """
 
-  def __init__(self, user_id):
-    # Construct a TravelAssistant, composed of a user, an AI assistant, and a thread.
-
+  def __init__(self):
     self.assistant_id = self.get_or_create_assistant()
-
-    # Look for an existing ChatConversation
-    conversation = ChatConversation.objects.filter(topic=self.TOPIC,
-                                                   user_id=user_id).exclude(deleted=True).first()
-
-    if conversation is None:
-      logger.info(f"Creating new thread for topic {self.TOPIC}/{self.VERSION}, user {user_id}")
-
-      self.thread = ChatConnector.create_thread(metadata={
-          "topic": self.TOPIC,
-          "version": self.VERSION,
-      }, )
-
-      conversation = ChatConversation.objects.create(
-          topic=self.TOPIC,
-          user_id=user_id,
-          thread_id=self.thread.id,
-      )
-    else:
-      self.thread = ChatConnector.retrieve_thread(conversation.thread_id)
 
   @classmethod
   def get_or_create_assistant(cls):
@@ -93,24 +71,32 @@ class TravelAssistant:
 
     return assistant.assistant_id
 
-  def evaluate_page_content(self, title, page_content):
-    message = ChatMessage(
-        f'Here are the contents of the wikipedia page titled "{title}". Please evaluate.')
+  def __enter__(self):
+    self.thread = ChatConnector.create_thread(metadata={
+        "topic": self.TOPIC,
+        "version": self.VERSION,
+    })
+    return self
+
+  def assess_page(self, title, page_content):
+    if not self.thread:
+      raise ValueError("TravelAssistant must be used in a with statement.")
     file = ChatConnector.upload_string(page_content)
-    message.add_file_id(file.id)
-    message.add_to_thread(self.thread)
-    reply = self.thread.get_assistant_reply(self.assistant_id)
-    ChatConnector.delete_file_by_id(file.id)
+    try:
+      message = ChatMessage(
+          f'Here are the contents of the wikipedia page titled "{title}". Please evaluate.')
+      message.add_file_id(file.id)
+      message.add_to_thread(self.thread)
+      reply = self.thread.get_assistant_reply(self.assistant_id)
+    finally:
+      ChatConnector.delete_file_by_id(file.id)
     return reply
 
-  def purge_old_threads(self):
-    conversations = (ChatConversation.objects.filter(topic=self.TOPIC).exclude(deleted=True))
-    for conv in conversations:
-      ChatConnector.delete_thread(conv.thread_id)
-      conv.deleted = True
-      conv.save()
+  def __exit__(self, exc_type, exc_value, traceback):
+    ChatConnector.delete_thread(self.thread.id)
 
-  def purge_old_assistants(self):
+  @staticmethod
+  def purge_assistants(self):
     assistants = (ChatAssistant.objects.filter(topic=self.TOPIC).exclude(
         version=self.VERSION).exclude(deleted=True))
     for asst in assistants:

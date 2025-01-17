@@ -1,5 +1,3 @@
-import json
-
 from django.db import models
 
 
@@ -10,6 +8,7 @@ class Bucket(models.Model):
       blank=False,
       max_length=MAX_KEY_LENGTH,
       null=False,
+      unique=True,
   )
 
   values = models.JSONField(

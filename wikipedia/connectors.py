@@ -2,14 +2,47 @@ import requests
 
 
 class WikipediaContentConnector:
-  HTML_URL_FORMAT = "https://en.wikipedia.org/w/rest.php/v1/page/{}/html"
+  HTML_BY_TITLE_URL_FORMAT = "https://en.wikipedia.org/w/rest.php/v1/page/{}/html"
+  HTML_BY_PAGEID_URL = f"https://en.wikipedia.org/w/api.php"
   USER_AGENT = "ech.net travel app prototype (ech@ech.net)"
 
   @classmethod
-  def get_page_content(cls, title):
-    url = cls.HTML_URL_FORMAT.format(title)
-    response = requests.get(url, headers={"User-Agent": cls.USER_AGENT})
-    return response.text
+  def get_page_title_and_content(cls, pageid):
+    response = requests.get(cls.HTML_BY_PAGEID_URL,
+                            params={
+                                "action": "query",
+                                "prop": "extracts",
+                                "pageids": pageid,
+                                "format": "json",
+                                "explaintext": True,
+                            },
+                            headers={"User-Agent": cls.USER_AGENT})
+    data = response.json()
+    page_info = data["query"]["pages"][str(pageid)]
+    return page_info["title"], page_info["extract"]
+
+  @classmethod
+  def get_page_content(cls, **kwargs):
+    pageid = kwargs.get("pageid")
+    title = kwargs.get("title")
+    if pageid is None and title is None:
+      raise ValueError("One of (pageid, title) must be provided.")
+    if pageid:
+      response = requests.get(cls.HTML_BY_PAGEID_URL,
+                              params={
+                                  "action": "query",
+                                  "prop": "extracts",
+                                  "pageids": pageid,
+                                  "format": "json",
+                                  "explaintext": True,
+                              },
+                              headers={"User-Agent": cls.USER_AGENT})
+      data = response.json()
+      return data["query"]["pages"][str(pageid)]["extract"]
+    else:
+      url = cls.HTML_BY_TITLE_URL_FORMAT.format(title)
+      response = requests.get(url, headers={"User-Agent": cls.USER_AGENT})
+      return response.text
 
 
 class WikipediaApiConnector:
@@ -17,7 +50,15 @@ class WikipediaApiConnector:
 
   @classmethod
   def get_points_of_interest(cls, center, radius):
-    return cls._query_points_of_interest_in_range_(center, radius)
+
+    def decorate(poi):
+      decorated_poi = {}
+      decorated_poi.update(poi)
+      decorated_poi.update({"poi_id": f"we:{poi['pageid']}"})
+      return decorated_poi
+
+    poi_list = cls._query_points_of_interest_in_range_(center, radius)
+    return [decorate(poi) for poi in poi_list]
 
   @classmethod
   def _query_points_of_interest_in_range_(cls, center, radius):
@@ -60,7 +101,7 @@ class WikipediaApiConnector:
   @classmethod
   def get_page_categories(cls, pageid):
     # Get categories for the given page.
-    RESULTS_LIMIT = 30
+    RESULTS_LIMIT = 60
 
     response = requests.get(cls.API_URL,
                             params={
@@ -76,6 +117,8 @@ class WikipediaApiConnector:
 
     for _pageid, pageinfo in category_data.items():
       if _pageid == str(pageid):
-        return pageinfo["categories"] if "categories" in pageinfo else []
+        categories = pageinfo["categories"] if "categories" in pageinfo else []
+        titles = [category["title"] for category in categories]
+        return [t[9:] if t.startswith("Category:") else t for t in titles]
 
-    raise Exception(f"No results returned for {pageid}")
+    return []
