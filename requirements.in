@@ -6,6 +6,7 @@ django
 djangorestframework
 dj-database-url
 geopy
+gunicorn
 openai
 psycopg2-binary
 python-decouple

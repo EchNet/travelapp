@@ -31,7 +31,10 @@ sys.path.insert(0, APPS_ROOT)
 # SECURITY WARNING: keep the secret key used in production secret!
 SECRET_KEY = 'django-insecure-u4z6n=0u))e-k@dqn(f*0wkca2dpkd1p-eiw=gfd_a+^guas5r'
 
-ALLOWED_HOSTS = []
+if ENV == "production":
+  ALLOWED_HOSTS = ["fotoviaggi.herokuapp.com"]
+else:
+  ALLOWED_HOSTS = []
 
 # Application definition
 
