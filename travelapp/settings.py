@@ -32,7 +32,7 @@ sys.path.insert(0, APPS_ROOT)
 SECRET_KEY = 'django-insecure-u4z6n=0u))e-k@dqn(f*0wkca2dpkd1p-eiw=gfd_a+^guas5r'
 
 if ENV == "production":
-  ALLOWED_HOSTS = ["fotoviaggi.herokuapp.com"]
+  ALLOWED_HOSTS = ["fotoviaggi-6d36ec07f2b5.herokuapp.com"]
 else:
   ALLOWED_HOSTS = []
 
