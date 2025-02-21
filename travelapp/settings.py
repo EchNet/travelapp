@@ -45,8 +45,8 @@ INSTALLED_APPS = [
     'rest_framework',
     'api',
     'geom',
-    'kvs',
-    'ai',
+    #'kvs',
+    #'ai',
 ]
 
 MIDDLEWARE = [
@@ -93,12 +93,20 @@ WSGI_APPLICATION = 'travelapp.wsgi.application'
 
 # Database
 # https://docs.djangoproject.com/en/4.2/ref/settings/#databases
+# settings.py
 
 DATABASES = {
-    "default": config("DATABASE_URL", default="postgres://127.0.0.1:5432/travelapp", cast=db_url)
+    'default': {
+        'ENGINE': 'django.db.backends.sqlite3',
+        'NAME': BASE_DIR / 'db.sqlite3',
+    }
 }
-DATABASES["default"]["ATOMIC_REQUESTS"] = True
-DATABASES["default"]["CONN_MAX_AGE"] = 60
+
+#DATABASES = {
+#"default": config("DATABASE_URL", default="postgres://127.0.0.1:5432/travelapp", cast=db_url)
+#}
+#DATABASES["default"]["ATOMIC_REQUESTS"] = True
+#DATABASES["default"]["CONN_MAX_AGE"] = 60
 
 # Password validation
 # https://docs.djangoproject.com/en/4.2/ref/settings/#auth-password-validators
@@ -170,10 +178,13 @@ LOGGING = {
 }
 
 # Celery settings
-REDIS_URL = config("REDIS_URL", default="redis://localhost:6379")
-if ENV_IS_PRODUCTION_LIKE and "ssl_cert_reqs=" not in REDIS_URL:
-  REDIS_URL = f"{REDIS_URL}?ssl_cert_reqs=CERT_NONE"
-CELERY_BROKER_URL = REDIS_URL
-CELERY_ACCEPT_CONTENT = ["json"]  # Accept only JSON-serialized content
-CELERY_TASK_SERIALIZER = "json"  # Serialize tasks as JSON
-CELERY_RESULT_BACKEND = REDIS_URL
+#REDIS_URL = config("REDIS_URL", default="redis://localhost:6379")
+#if ENV_IS_PRODUCTION_LIKE and "ssl_cert_reqs=" not in REDIS_URL:
+#  REDIS_URL = f"{REDIS_URL}?ssl_cert_reqs=CERT_NONE"
+#CELERY_BROKER_URL = REDIS_URL
+#CELERY_ACCEPT_CONTENT = ["json"]  # Accept only JSON-serialized content
+#CELERY_TASK_SERIALIZER = "json"  # Serialize tasks as JSON
+#CELERY_RESULT_BACKEND = REDIS_URL
+
+# API Keys
+GOOGLE_API_KEY = config("GOOGLE_API_KEY", default="")

@@ -4,6 +4,7 @@ import logging
 from rest_framework import status
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
+from rest_framework.views import APIView
 
 
 @api_view(['GET'])
@@ -11,7 +12,7 @@ def api_home(request):
   return Response({'message': 'Hello, World.'})
 
 
-@api_view(['POST'])
+@api_view(['GET', 'POST'])
 def reverse_geo_view(request):
   """
     API endpoint to fetch the location name based on latitude and longitude.
@@ -38,3 +39,18 @@ def reverse_geo_view(request):
     return Response(location.raw, status=status.HTTP_200_OK)
   else:
     return Response({"error": "Unable to determine location."}, status=status.HTTP_404_NOT_FOUND)
+
+
+@api_view(['GET', 'POST'])
+def nearby_points_of_interest_view(request):
+  """
+    API endpoint to fetch nearby points of interest based on latitude and longitude.
+  """
+  latitude = request.data.get("latitude")
+  longitude = request.data.get("longitude")
+
+  if latitude is None or longitude is None:
+    return Response({"error": "Latitude and longitude are required."},
+                    status=status.HTTP_400_BAD_REQUEST)
+
+  return Response([], status=status.HTTP_200_OK)

@@ -2,7 +2,7 @@ body, div {
   padding: 0;
   margin: 0;
 }
-body {
+body, html {
   font-family: 'Roboto', sans-serif;
   height: 100vh;
   display: flex;
@@ -10,6 +10,9 @@ body {
   align-items: center;
   overflow: hidden;
 }
+
+/* OLD STYLES */
+
 #app-state-startup {
   position: absolute;
   top: 0;
@@ -32,6 +35,71 @@ body {
   font-weight: 600;
   margin: 0 auto 2.75vh;
 }
+
+/* NEW STYLES */
+
 .hidden {
   display: none;
+}
+
+.splash {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-image: url('/static/img/splash.png');
+    background-size: cover;
+    background-position: center;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.splash button {
+    padding: 10px 20px;
+    font-size: 20px;
+    cursor: pointer;
+}
+
+.error {
+    color: red;
+    margin-top: 10px;
+}
+
+.hidden {
+    display: none;
+}
+
+#place-input {
+    width: 100%;
+    padding: 10px;
+    margin-bottom: 10px;
+    box-sizing: border-box;
+}
+
+#map {
+    width: 100%;
+    height: 400px;
+    margin-bottom: 10px;
+}
+
+#nearby-places {
+    list-style: none;
+    padding: 0;
+}
+
+footer {
+    text-align: center;
+    padding: 10px;
+    background-color: #333;
+    color: white;
+    width: 100%;
+    position: fixed;
+    bottom: 0;
+}
+
+footer a {
+    color: #ffd700;
+    text-decoration: none;
 }

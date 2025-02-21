@@ -1,4 +1,5 @@
-<html>
+<!DOCTYPE html>
+<html lang="en">
 <!-- 
   TODO:
   Add favicon and apple touch icon.
@@ -29,8 +30,9 @@
   <link rel="stylesheet" href="/static/css/styles.css"/>
   <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
 
-  <script src="/js/app.js" defer></script>
+  <script async src="https://maps.googleapis.com/maps/api/js?loading=async&key={{GOOGLE_API_KEY}}&libraries=places&callback=travel"></script>
 </head>
+<!--
 <body>
   <div class="app-state-container hidden" id="app-state-startup">
     <div class="message-box"></div>
@@ -39,5 +41,22 @@
   </div>
   <div class="app-state-container hidden" id="app-state-listing">
   </div>
+</body>
+-->
+<body>
+    <div class="splash">
+        <button id="near-me">FIND STUFF NEAR ME</button>
+        <p id="location-error" class="error hidden">Unable to get your location.</p>
+        <button id="somewhere-else">FIND STUFF SOMEWHERE ELSE</button>
+    </div>
+    <div class="ui hidden">
+        <input id="place-input" type="text" placeholder="Input a place">
+        <div id="map"></div>
+        <ul id="nearby-places"></ul>
+    </div>
+    <footer>
+        <a href="mailto:travelapp@ech.net">Contact Us</a>
+    </footer>
+    <script src="/js/app.js"></script>
 </body>
 </html>

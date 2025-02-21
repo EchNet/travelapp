@@ -15,18 +15,8 @@ class HomeView(TemplateView):
   def get_context_data(self, **kwargs):
     context = super().get_context_data(**kwargs)
     context.update({
-        "environment": [{
-            "key": "DEBUG",
-            "value": "true" if settings.DEBUG else "false"
-        }, {
-            "key": "SUPPORT_EMAIL",
-            "value": "travelapp@ech.net"
-        }],
-        "stylesheets":
-        None,
-        "scripts":
-        None,
-        "user":
-        self.request.user,
+        "DEBUG": settings.DEBUG,
+        "SUPPORT_EMAIL": "travelapp@ech.net",
+        "GOOGLE_API_KEY": settings.GOOGLE_API_KEY,
     })
     return context

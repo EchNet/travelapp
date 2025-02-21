@@ -38,6 +38,7 @@ function haversineDistance(coords1, coords2) {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
+  return;  // DISABLE UNTIL MERGED
   const REVGEO_URL = "/api/revgeo";
   const WEBSOCKET_URL = "{{ WEBSOCKET_HOST }}/ws";
   const ONE_MINUTE = 1000 * 60;
@@ -224,3 +225,92 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 });
+
+window.travel = function () {
+    const nearMeButton = document.getElementById('near-me');
+    const somewhereElseButton = document.getElementById('somewhere-else');
+    const locationError = document.getElementById('location-error');
+    const splash = document.querySelector('.splash');
+    const ui = document.querySelector('.ui');
+    const placeInput = document.getElementById('place-input');
+    const nearbyPlacesList = document.getElementById('nearby-places');
+    let map;
+    let marker;
+
+    // Initialize the map
+    map = new google.maps.Map(document.getElementById('map'), {
+        zoom: 8,
+        center: { lat: 37.7749, lng: -122.4194 }  // Default center: San Francisco
+    });
+
+    // Geolocation function
+    const findNearbyPlaces = (lat, lng) => {
+        map.setCenter({ lat: lat, lng: lng });
+        map.setZoom(14);
+
+        if (marker) marker.setMap(null);
+        marker = new google.maps.Marker({
+            position: { lat: lat, lng: lng },
+            map: map
+        });
+
+        fetch(`/api/pois/?lat=${lat}&lng=${lng}`)
+            .then(response => response.json())
+            .then(data => {
+                nearbyPlacesList.innerHTML = '';
+                data.results.forEach(place => {
+                    const listItem = document.createElement('li');
+                    listItem.textContent = place.name;
+                    nearbyPlacesList.appendChild(listItem);
+                });
+            });
+    };
+
+    // Event for FIND STUFF NEAR ME
+    nearMeButton.addEventListener('click', () => {
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(
+                (position) => {
+                    const lat = position.coords.latitude;
+                    const lng = position.coords.longitude;
+                    splash.style.transition = 'opacity 1s';
+                    splash.style.opacity = 0;
+                    setTimeout(() => {
+                        splash.style.display = 'none';
+                        ui.classList.remove('hidden');
+                        findNearbyPlaces(lat, lng);
+                    }, 1000);
+                },
+                () => {
+                    locationError.classList.remove('hidden');
+                    nearMeButton.disabled = true;
+                }
+            );
+        } else {
+            locationError.textContent = "Geolocation not supported by your browser.";
+            locationError.classList.remove('hidden');
+            nearMeButton.disabled = true;
+        }
+    });
+
+    // Event for FIND STUFF SOMEWHERE ELSE
+    somewhereElseButton.addEventListener('click', () => {
+        splash.style.transition = 'opacity 1s';
+        splash.style.opacity = 0;
+        setTimeout(() => {
+            splash.style.display = 'none';
+            ui.classList.remove('hidden');
+        }, 1000);
+    });
+
+    // Autocomplete setup
+    const autocomplete = new google.maps.places.Autocomplete(placeInput);
+    autocomplete.addListener('place_changed', () => {
+        const place = autocomplete.getPlace();
+        if (!place.geometry) return;
+
+        const location = place.geometry.location;
+        findNearbyPlaces(location.lat(), location.lng());
+    });
+};
+
