@@ -262,6 +262,17 @@ window.travel = function () {
               data.forEach(place => {
                 const listItem = document.createElement('li');
                 listItem.textContent = place.title;
+
+                if (place.pageid) {
+                  // Create curved arrow icon with link
+                  const arrowLink = document.createElement('a');
+                  arrowLink.href = `https://en.wikipedia.org/?curid=${place.pageid}`;
+                  arrowLink.target = '_blank';  // Open in new tab
+                  arrowLink.classList.add('arrow-link');
+                  arrowLink.innerHTML = '&#x21B7;';  // Curved arrow symbol
+                  listItem.appendChild(arrowLink);
+                }
+
                 nearbyPlacesList.appendChild(listItem);
               });
           });
@@ -275,7 +286,6 @@ window.travel = function () {
       setTimeout(() => {
           splash.style.display = 'none';
           ui.classList.remove('hidden');
-          findNearbyPlaces(lat, lng);
       }, 1000);
 
       if (navigator.geolocation) {
@@ -283,6 +293,7 @@ window.travel = function () {
               (position) => {
                 const lat = position.coords.latitude;
                 const lng = position.coords.longitude;
+                findNearbyPlaces(lat, lng);
                 fetch(`/api/revgeo?latitude=${lat}&longitude=${lng}`)
                   .then(response => response.json())
                   .then(data => {

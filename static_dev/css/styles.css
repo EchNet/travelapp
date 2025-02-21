@@ -100,7 +100,7 @@ body, html {
     list-style: none;
     padding: 0;
     overflow-y: scroll;
-    max-height: 50vh;
+    max-height: 42vh;
 }
 
 footer {
@@ -138,4 +138,16 @@ footer a {
 .block-ui {
     pointer-events: none;
     opacity: 0.6;
+}
+
+.arrow-link {
+    text-decoration: none;
+    color: #3498db;
+    margin-left: 10px;
+    font-size: 20px;
+    transition: transform 0.2s;
+}
+
+.arrow-link:hover {
+    transform: rotate(20deg);
 }
