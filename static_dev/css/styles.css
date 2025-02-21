@@ -84,22 +84,58 @@ body, html {
     margin-bottom: 10px;
 }
 
+.ui {
+  width: 50vw;
+}
+
+.ui h1 {
+  margin: 0;
+  padding: 0;
+  text-align: center;
+  color: #266;
+  font-size: 24px;
+}
+
 #nearby-places {
     list-style: none;
     padding: 0;
+    overflow-y: scroll;
+    max-height: 50vh;
 }
 
 footer {
     text-align: center;
     padding: 10px;
-    background-color: #333;
-    color: white;
+    background-color: #688;
     width: 100%;
     position: fixed;
     bottom: 0;
 }
 
 footer a {
-    color: #ffd700;
+    color: #70dddd;
     text-decoration: none;
+}
+
+.spinner {
+    border: 8px solid rgba(0, 0, 0, 0.1);
+    border-top: 8px solid #3498db;
+    border-radius: 50%;
+    width: 60px;
+    height: 60px;
+    animation: spin 1s linear infinite;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+}
+
+@keyframes spin {
+    0% { transform: translate(-50%, -50%) rotate(0deg); }
+    100% { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+.block-ui {
+    pointer-events: none;
+    opacity: 0.6;
 }

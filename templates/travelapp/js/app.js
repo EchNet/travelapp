@@ -234,6 +234,7 @@ window.travel = function () {
     const ui = document.querySelector('.ui');
     const placeInput = document.getElementById('place-input');
     const nearbyPlacesList = document.getElementById('nearby-places');
+    const spinner = document.getElementById("spinner");
     let map;
     let marker;
 
@@ -254,43 +255,56 @@ window.travel = function () {
             map: map
         });
 
-        fetch(`/api/pois/?lat=${lat}&lng=${lng}`)
-            .then(response => response.json())
-            .then(data => {
-                nearbyPlacesList.innerHTML = '';
-                data.results.forEach(place => {
-                    const listItem = document.createElement('li');
-                    listItem.textContent = place.name;
-                    nearbyPlacesList.appendChild(listItem);
-                });
-            });
+        fetch(`/api/pois?latitude=${lat}&longitude=${lng}`)
+          .then(response => response.json())
+          .then(data => {
+              nearbyPlacesList.innerHTML = '';
+              data.forEach(place => {
+                const listItem = document.createElement('li');
+                listItem.textContent = place.title;
+                nearbyPlacesList.appendChild(listItem);
+              });
+          });
     };
 
     // Event for FIND STUFF NEAR ME
     nearMeButton.addEventListener('click', () => {
-        if (navigator.geolocation) {
-            navigator.geolocation.getCurrentPosition(
-                (position) => {
-                    const lat = position.coords.latitude;
-                    const lng = position.coords.longitude;
-                    splash.style.transition = 'opacity 1s';
-                    splash.style.opacity = 0;
-                    setTimeout(() => {
-                        splash.style.display = 'none';
-                        ui.classList.remove('hidden');
-                        findNearbyPlaces(lat, lng);
-                    }, 1000);
-                },
-                () => {
-                    locationError.classList.remove('hidden');
-                    nearMeButton.disabled = true;
-                }
-            );
-        } else {
-            locationError.textContent = "Geolocation not supported by your browser.";
-            locationError.classList.remove('hidden');
-            nearMeButton.disabled = true;
-        }
+      spinner.classList.remove("hidden");
+      splash.style.transition = 'opacity 1s';
+      splash.style.opacity = 0;
+      setTimeout(() => {
+          splash.style.display = 'none';
+          ui.classList.remove('hidden');
+          findNearbyPlaces(lat, lng);
+      }, 1000);
+
+      if (navigator.geolocation) {
+          navigator.geolocation.getCurrentPosition(
+              (position) => {
+                const lat = position.coords.latitude;
+                const lng = position.coords.longitude;
+                fetch(`/api/revgeo?latitude=${lat}&longitude=${lng}`)
+                  .then(response => response.json())
+                  .then(data => {
+                    const displayName = data && data.display_name;
+                    if (displayName) {
+                      placeInput.value = displayName;
+                    }
+                  });
+                spinner.classList.add("hidden");
+              },
+              () => {
+                locationError.textContent = "Unable to find your location.";
+                locationError.classList.remove('hidden');
+                nearMeButton.disabled = true;
+                spinner.classList.add("hidden");
+              }
+          );
+      } else {
+        locationError.textContent = "Geolocation not supported by your browser.";
+        locationError.classList.remove('hidden');
+        nearMeButton.disabled = true;
+      }
     });
 
     // Event for FIND STUFF SOMEWHERE ELSE
@@ -300,6 +314,7 @@ window.travel = function () {
         setTimeout(() => {
             splash.style.display = 'none';
             ui.classList.remove('hidden');
+            placeInput.focus();
         }, 1000);
     });
 

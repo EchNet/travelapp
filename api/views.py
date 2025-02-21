@@ -5,6 +5,8 @@ from rest_framework import status
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
 from rest_framework.views import APIView
+from wikipedia.connectors import WikipediaApiConnector
+from geom import GeoPoint
 
 
 @api_view(['GET'])
@@ -17,8 +19,8 @@ def reverse_geo_view(request):
   """
     API endpoint to fetch the location name based on latitude and longitude.
   """
-  latitude = request.data.get("latitude")
-  longitude = request.data.get("longitude")
+  latitude = request.data.get("latitude") or request.GET.get("latitude")
+  longitude = request.data.get("longitude") or request.GET.get("longitude")
 
   if latitude is None or longitude is None:
     return Response({"error": "Latitude and longitude are required."},
@@ -46,11 +48,17 @@ def nearby_points_of_interest_view(request):
   """
     API endpoint to fetch nearby points of interest based on latitude and longitude.
   """
-  latitude = request.data.get("latitude")
-  longitude = request.data.get("longitude")
+  latitude = request.data.get("latitude") or request.GET.get("latitude")
+  longitude = request.data.get("longitude") or request.GET.get("longitude")
 
   if latitude is None or longitude is None:
     return Response({"error": "Latitude and longitude are required."},
                     status=status.HTTP_400_BAD_REQUEST)
 
-  return Response([], status=status.HTTP_200_OK)
+  center = GeoPoint(latitude, longitude)
+  radius = 10 * 1000
+
+  pois = WikipediaApiConnector.get_points_of_interest(center, radius)
+  pois = pois[:32]
+
+  return Response(pois, status=status.HTTP_200_OK)

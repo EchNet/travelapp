@@ -44,19 +44,21 @@
 </body>
 -->
 <body>
-    <div class="splash">
-        <button id="near-me">FIND STUFF NEAR ME</button>
-        <p id="location-error" class="error hidden">Unable to get your location.</p>
-        <button id="somewhere-else">FIND STUFF SOMEWHERE ELSE</button>
-    </div>
-    <div class="ui hidden">
-        <input id="place-input" type="text" placeholder="Input a place">
-        <div id="map"></div>
-        <ul id="nearby-places"></ul>
-    </div>
-    <footer>
-        <a href="mailto:travelapp@ech.net">Contact Us</a>
-    </footer>
-    <script src="/js/app.js"></script>
+  <div class="splash">
+    <button id="near-me">FIND STUFF NEAR ME</button>
+    <p id="location-error" class="error hidden">Unable to get your location.</p>
+    <button id="somewhere-else">FIND STUFF SOMEWHERE ELSE</button>
+  </div>
+  <div class="ui hidden">
+    <h1>Find Nearby Stuff...</h1>
+    <input id="place-input" type="text" placeholder="Input a place">
+    <div id="map"></div>
+    <ul id="nearby-places"></ul>
+  </div>
+  <footer>
+    <a href="mailto:travelapp@ech.net">Contact Us</a>
+  </footer>
+  <div class="spinner hidden" id="spinner"></div>
+  <script src="/js/app.js"></script>
 </body>
 </html>
