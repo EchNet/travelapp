@@ -30,7 +30,6 @@
   <link rel="stylesheet" href="/static/css/styles.css"/>
   <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
 
-  <script async src="https://maps.googleapis.com/maps/api/js?loading=async&key={{GOOGLE_API_KEY}}&libraries=places&callback=travel"></script>
 </head>
 <!--
 <body>
@@ -58,7 +57,8 @@
   <footer>
     <a href="mailto:travelapp@ech.net">Contact Us</a>
   </footer>
-  <div class="spinner hidden" id="spinner"></div>
+  <div class="spinner" id="spinner"></div>
   <script src="/js/app.js"></script>
+  <script async src="https://maps.googleapis.com/maps/api/js?loading=async&key={{GOOGLE_API_KEY}}&libraries=places&callback=initTravelApp"></script>
 </body>
 </html>

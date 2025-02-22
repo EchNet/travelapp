@@ -226,7 +226,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 });
 
-window.travel = function () {
+window.initTravelApp = function () {
     const nearMeButton = document.getElementById('near-me');
     const somewhereElseButton = document.getElementById('somewhere-else');
     const locationError = document.getElementById('location-error');
@@ -237,6 +237,8 @@ window.travel = function () {
     const spinner = document.getElementById("spinner");
     let map;
     let marker;
+
+    spinner.classList.add("hidden");
 
     // Initialize the map
     map = new google.maps.Map(document.getElementById('map'), {
