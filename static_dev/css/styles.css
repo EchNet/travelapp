@@ -3,11 +3,12 @@ body, div {
   margin: 0;
 }
 body, html {
-  font-family: 'Roboto', sans-serif;
-  height: 100vh;
-  display: flex;
-  justify-content: center;
   align-items: center;
+  font-family: 'Roboto', sans-serif;
+  font-size: 18px;
+  display: flex;
+  height: 100vh;
+  justify-content: center;
   overflow: hidden;
 }
 
@@ -31,7 +32,6 @@ body, html {
   text-align: center;
   width: 100vh;
   color: white;
-  font-size: 4.5vh;
   font-weight: 600;
   margin: 0 auto 2.75vh;
 }
@@ -43,28 +43,70 @@ body, html {
 }
 
 .splash {
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background-image: url('/static/img/splash.png');
-    background-size: cover;
-    background-position: center;
-    display: flex;
-    justify-content: center;
-    align-items: center;
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-image: url('/static/img/splash.png');
+  background-size: cover;
+  background-position: center;
+  display: flex;
+  justify-content: center;
+  align-items: center;
 }
 
-.splash button {
-    padding: 10px 20px;
-    font-size: 20px;
-    cursor: pointer;
+button {
+  border: 1px solid #888;
+  border-radius: 0.5em;
+  box-shadow: rgba(0,0,0,0.1) 1px 2px 4px;
+  box-sizing: border-box;
+  cursor: pointer;
+  display: inline-block;
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: 1em;
+  outline: 0;
+  padding: 1em;
+  text-align: center;
+  text-rendering: geometricprecision;
+  user-select: none;
+  -webkit-user-select: none;
+  vertical-align: middle;
+}
+button:disabled {
+  background: #ddd !important;
+  border-color: #ddd !important;
+}
+button:hover:not([disabled]) {
+  background-color: initial;
+  color: initial;
+}
+
+button.brand {
+  border-color: white;
+  background-color: #3399aa;
+  color: white;
+}
+button.brand:hover:not([disabled]) {
+  background-color: white;
+  border-color: #3399aa;
+  color: #3399aa;
+}
+button.fat {
+  border-radius: 1em;
+  border-width: 0.25em;
+  font-size: 1.75em;
+  font-weight: 550;
+  letter-spacing: 0.25em;
+  padding: 0.75em 1em;
+  text-transform: uppercase;
 }
 
 .error {
-    color: red;
-    margin-top: 10px;
+  color: red;
+  margin-top: 10px;
 }
 
 .hidden {
