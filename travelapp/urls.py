@@ -8,11 +8,11 @@ from django.conf.urls.static import static
 from django.http import HttpResponse
 from django.urls import path
 from django.template.loader import render_to_string
-from . import views
+from django.views.generic import TemplateView
+from django.views.generic.base import RedirectView
 
 
 def js_template_view(request, filename):
-  print('js_template_view', filename)
   try:
     content = render_to_string(f'travelapp/js/{filename}.js')
     return HttpResponse(content, content_type='application/javascript')
@@ -21,10 +21,17 @@ def js_template_view(request, filename):
 
 
 urlpatterns = [
-    path('admin/', admin.site.urls),
-    path('api/', include("api.urls")),
-    path('', views.HomeView.as_view(), name='home'),
-    path('js/<str:filename>.js', js_template_view, name='js_file'),
+    path("admin/", admin.site.urls),
+    path("api/", include("api.urls")),
+    path("", RedirectView.as_view(url="/app/", permanent=True)),  # Redirect root to /app/
+    path("app/", TemplateView.as_view(template_name="travelapp/app.html"), name="app"),
+    path("app/<str:slug>/",
+         TemplateView.as_view(template_name="travelapp/app.html"),
+         name="app_extra"),
+    path("coming-soon",
+         TemplateView.as_view(template_name="travelapp/coming-soon.html"),
+         name="coming-soon"),
+    path("js/<str:filename>.js", js_template_view, name="js_file"),
 ]
 if settings.DEBUG:
   urlpatterns += static(settings.STATIC_URL, document_root=settings.STATIC_ROOT)

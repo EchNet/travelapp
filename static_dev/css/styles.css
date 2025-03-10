@@ -1,59 +1,34 @@
-body, div {
-  padding: 0;
-  margin: 0;
-}
 body, html {
   align-items: center;
   font-family: 'Roboto', sans-serif;
-  font-size: 18px;
+  font-size: clamp(16px, 1.1vw, 18px);
   display: flex;
   height: 100vh;
   justify-content: center;
+  line-height: 1.6;
+  margin: 0;
   overflow: hidden;
+  padding: 0;
 }
 
-/* OLD STYLES */
-
-#app-state-startup {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100vh;
-  background-image: url('/static/img/splash.png');
-  background-size: auto 100%;
-  background-repeat: no-repeat;
-  background-position: center;
-  display: flex;
-  justify-content: center;
-  align-items: flex-end;
-}
-#app-state-startup .message-box {
-  text-align: center;
-  width: 100vh;
-  color: white;
-  font-weight: 600;
-  margin: 0 auto 2.75vh;
-}
-
-/* NEW STYLES */
-
-.hidden {
-  display: none;
-}
-
-.splash {
+.nav-state-container {
   position: absolute;
   top: 0;
   left: 0;
   right: 0;
   bottom: 0;
-  background-image: url('/static/img/splash.png');
-  background-size: cover;
-  background-position: center;
   display: flex;
   justify-content: center;
+}
+.nav-state-container.splash {
   align-items: center;
+  background-image: url("/static/img/splash.png");
+  background-size: cover;
+  background-position: center;
+}
+.nav-state-container.params {
+  background: #88ddee;
+  flex-direction: column;
 }
 
 button {
@@ -104,92 +79,61 @@ button.fat {
   text-transform: uppercase;
 }
 
-.error {
-  color: red;
-  margin-top: 10px;
+.place-picker input {
+  width: 100%;
+  padding: 10px;
+  margin-bottom: 10px;
+  box-sizing: border-box;
 }
 
-.hidden {
-    display: none;
-}
-
-#place-input {
-    width: 100%;
-    padding: 10px;
-    margin-bottom: 10px;
-    box-sizing: border-box;
-}
-
-#map {
-    width: 100%;
-    height: 400px;
-    margin-bottom: 10px;
-}
-
-.ui {
-  width: 50vw;
-}
-
-.ui h1 {
-  margin: 0;
-  padding: 0;
-  text-align: center;
-  color: #266;
-  font-size: 24px;
-}
-
-#nearby-places {
-    list-style: none;
-    padding: 0;
-    overflow-y: scroll;
-    max-height: 42vh;
+.map {
+  width: 100%;
+  height: 400px;
+  margin-bottom: 10px;
 }
 
 footer {
-    text-align: center;
-    padding: 10px;
-    background-color: #688;
-    width: 100%;
-    position: fixed;
-    bottom: 0;
+  font-size: 0.8em;
+  bottom: 0;
+  position: absolute;
 }
-
 footer a {
-    color: #70dddd;
-    text-decoration: none;
+  color: #337077;
+  text-decoration: none;
+}
+footer a:hover {
+  text-decoration: underline;
 }
 
 .spinner {
-    border: 8px solid rgba(0, 0, 0, 0.1);
-    border-top: 8px solid #3498db;
-    border-radius: 50%;
-    width: 60px;
-    height: 60px;
-    animation: spin 1s linear infinite;
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
+  border: 8px solid rgba(0, 0, 0, 0.1);
+  border-top: 8px solid #3498db;
+  border-radius: 50%;
+  width: 60px;
+  height: 60px;
+  animation: spin 1s linear infinite;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
 }
-
 @keyframes spin {
-    0% { transform: translate(-50%, -50%) rotate(0deg); }
-    100% { transform: translate(-50%, -50%) rotate(360deg); }
+  0% { transform: translate(-50%, -50%) rotate(0deg); }
+  100% { transform: translate(-50%, -50%) rotate(360deg); }
 }
 
-.block-ui {
-    pointer-events: none;
-    opacity: 0.6;
+h1 { font-size: 2.25rem; }
+h2 { font-size: 1.875rem; }
+h3 { font-size: 1.5rem; }
+h4 { font-size: 1.25rem; }
+h5 { font-size: 1rem; }
+h6 { font-size: 0.875rem; }
+
+
+.hidden {
+  display: none;
 }
 
-.arrow-link {
-    text-decoration: none;
-    color: #3498db;
-    margin-left: 10px;
-    font-size: 20px;
-    transition: transform 0.2s;
-}
-
-.arrow-link:hover {
-    transform: rotate(20deg);
+.error {
+  color: red;
 }

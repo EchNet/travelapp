@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<!-- 
+  TODO: Add favicon and apple touch icon.
+-->
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Travel App">
+  <meta name="author" content="ech.net">
+  <meta name="keywords" content="keyword1, keyword2, keyword3">
+
+  <meta property="og:title" content="Travel App">
+  <meta property="og:description" content="Travel App">
+  <meta property="og:image" content="https://example.com/image.jpg">
+  <meta property="og:url" content="https://example.com">
+  <meta property="og:type" content="website">
+
+  <meta name="twitter:card" content="https://example.com/card.jpg">
+  <meta name="twitter:title" content="Travel App">
+  <meta name="twitter:description" content="Travel App">
+  <meta name="twitter:image" content="https://example.com/image.jpg">
+
+  <title>Travel App</title>
+
+  <link rel="icon" href="/favicon.ico" type="image/x-icon">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+
+  <link rel="stylesheet" href="/static/css/styles.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+
+  <script>
+    window.googleMapsLoaded = false;
+    window.notifyGoogleMapsLoaded = () => {
+      window.googleMapsLoaded = true;
+      window.dispatchEvent(new Event("googleMapsLoaded"));
+    };
+  </script>
+  <script async src="https://maps.googleapis.com/maps/api/js?loading=async&key={{GOOGLE_API_KEY}}&libraries=places&callback=notifyGoogleMapsLoaded"></script>
+</head>
+<body>
+  <div id="nav-state-splash" class="nav-state-container splash hidden">
+    <button class="fat brand" data-nav="params">Start New Search</button>
+    <footer>
+      <a target="_new" href="/coming-soon">About the App</a> |
+      <a target="_new" href="/coming-soon">Privacy</a> |
+      <a target="_new" href="mailto:{{SUPPORT_EMAIL}}">Contact Us</a>
+    </footer>
+  </div>
+  <div id="nav-state-params" class="nav-state-container params hidden">
+    <section id="day-picker" class="unresolved">
+      <h2>When?<h2>
+    </section>
+    <section id="place-picker">
+      <h2>Where?</h3>
+      <div class="opener"></div>
+      <div class="spinner"></div>
+      <div class="component"><input type="text"/></div>
+    </section>
+    <section id="transport-picker">
+    </section>
+    <div>
+      <button id="go-button" class="fat brand">GO!</button>
+    </div>
+  </div>
+  <script src="/js/app.js"></script>
+</body>
+</html>

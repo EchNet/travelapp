@@ -1,77 +1,223 @@
 // app.js
 
-/****
-Complete the flow to the point of contacting websocket.
-
-Add an error box with Retry button.
-
-If error prevents app from getting to "show nearby items" state, then offer a "Retry" button.
-
-ShowError eliminates the message box.
-
-What is the larger flow?
-
-****/
-
-function haversineDistance(coords1, coords2) {
-  const lat1 = coords1.latitude;
-  const lon1 = coords1.longitude;
-  const lat2 = coords2.latitude;
-  const lon2 = coords2.longitude;
-
-  const R = 6371000; // Earth's radius in meters
-
-  const toRadians = (degrees) => degrees * (Math.PI / 180);
-
-  const φ1 = toRadians(lat1);
-  const φ2 = toRadians(lat2);
-  const Δφ = toRadians(lat2 - lat1);
-  const Δλ = toRadians(lon2 - lon1);
-
-  // Haversine formula
-  const a = Math.sin(Δφ / 2) * Math.sin(Δφ / 2) +
-            Math.cos(φ1) * Math.cos(φ2) *
-            Math.sin(Δλ / 2) * Math.sin(Δλ / 2);
-  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-
-  return R * c; // Distance in meters
-}
-
 document.addEventListener("DOMContentLoaded", () => {
-  return;  // DISABLE UNTIL MERGED
+
+  const SPLASH = "splash";
+  const PARAMS = "params";
+
+  const isNavStateContainer = (container, navState) => (
+    container.id === `nav-state-${navState}`
+  );
+
+  const unhide = (ele) => {
+    ele.classList.remove("hidden");
+  };
+
+  const hide = (ele) => {
+    ele.classList.add("hidden");
+  };
+
+  const fadeOut = (ele) => {
+    ele.style.transition = "opacity 1s";
+    ele.style.opacity = 0;
+    setTimeout(() => {
+      hide(ele);
+      ele.style.opacity = 1;
+    }, 1000);
+  };
+
+  const findOpenParamSection = () => false;
+
+  const openParamSection = (sectionName) => {};
+
+  const buildMap = () => {
+    // Initialize the map
+    const map = new google.maps.Map(document.querySelector(".place-picker .map"), {
+      zoom: 8,
+      center: { lat: 37.7749, lng: -122.4194 }  // Default center: San Francisco
+    });
+
+    let marker;
+
+    // Autocomplete setup
+    const placeInput = document.querySelector("#place-picker .component input");
+    const autocomplete = new google.maps.places.Autocomplete(placeInput);
+    autocomplete.addListener("place_changed", () => {
+      const place = autocomplete.getPlace();
+      if (place.geometry) {
+        const location = place.geometry.location;
+        const lat = location.lat();
+        const lng = location.lng();
+        map.setCenter({ lat: lat, lng: lng });
+        map.setZoom(14);
+        if (marker) marker.setMap(null);
+        marker = new google.maps.Marker({
+          position: { lat: lat, lng: lng },
+          map: map
+        });
+      }
+    });
+  };
+
+  const loadPlacePicker = () => {
+
+    const spinner = document.querySelector("#place-picker .spinner");
+    const opener = document.querySelector("#place-picker .opener");
+
+    const buildPlacePicker = () => {
+      hide(spinner);
+      unhide(opener);
+      setTimeout(() => {
+        if (!findOpenParamSection()) {
+          openParamSection("place-picker");
+        }
+      }, 1000);
+    };
+
+    if (window.googleMapsLoaded) {
+      buildPlacePicker();
+    }
+    else {
+      unhide(spinner);
+      window.addEventListener("googleMapsLoaded", buildPlacePicker, { once: true  });
+    }
+  };
+
+  const loadParams = () => {
+    loadPlacePicker();
+  };
+  
+  const STATE_LOADERS = {
+    [PARAMS]: loadParams
+  };
+
+  let navState;
+  let navParams;
+
+  const innerNavigate = (newNavState) => {
+    if (newNavState !== navState) {
+      const loader = STATE_LOADERS[newNavState];
+      loader && loader();
+      document.querySelectorAll(".nav-state-container").forEach(container => {
+        const isOldView = isNavStateContainer(container, navState);
+        const isNewView = isNavStateContainer(container, newNavState);
+        isOldView && fadeOut(container);
+        isNewView && unhide(container);
+      });
+      navState = newNavState;
+    }
+  };
+
+  const navigate = (newNavState) => {
+    history.pushState({}, "", `/app/${newNavState}`);
+    innerNavigate(newNavState);
+  };
+
+  const renderLocation = () => {
+    const pathComps = window.location.pathname.split("/");
+    const navState = (pathComps.length > 2 && pathComps[1] === "app" && pathComps[2]) || SPLASH;
+    innerNavigate(navState);
+  };
+
+  document.body.addEventListener("click", (event) => {
+    const target = event.target;
+    if (target.matches("[data-nav]")) {
+      event.preventDefault(); // Prevent default link behavior
+      navigate(target.getAttribute("data-nav"));
+    }
+  });
+
+  window.addEventListener("popstate", renderLocation);
+
+  renderLocation();
+});
+
+/******
+
+    const nearMeButton = document.getElementById('near-me');
+    const somewhereElseButton = document.getElementById('somewhere-else');
+    const locationError = document.getElementById('location-error');
+    const ui = document.querySelector('.ui');
+    const nearbyPlacesList = document.getElementById('nearby-places');
+
+    // Geolocation function
+    const findNearbyPlaces = (lat, lng) => {
+
+        fetch(`/api/pois?latitude=${lat}&longitude=${lng}`)
+          .then(response => response.json())
+          .then(data => {
+              nearbyPlacesList.innerHTML = '';
+              data.forEach(place => {
+                const listItem = document.createElement('li');
+                listItem.textContent = place.title;
+
+                if (place.pageid) {
+                  // Create curved arrow icon with link
+                  const arrowLink = document.createElement('a');
+                  arrowLink.href = `https://en.wikipedia.org/?curid=${place.pageid}`;
+                  arrowLink.target = '_blank';  // Open in new tab
+                  arrowLink.classList.add('arrow-link');
+                  arrowLink.innerHTML = '&#x21B7;';  // Curved arrow symbol
+                  listItem.appendChild(arrowLink);
+                }
+
+                nearbyPlacesList.appendChild(listItem);
+              });
+          });
+    };
+
+    // Event for FIND STUFF NEAR ME
+    nearMeButton.addEventListener('click', () => {
+      spinner.classList.remove("hidden");
+
+      if (navigator.geolocation) {
+          navigator.geolocation.getCurrentPosition(
+              (position) => {
+                const lat = position.coords.latitude;
+                const lng = position.coords.longitude;
+                findNearbyPlaces(lat, lng);
+                fetch(`/api/revgeo?latitude=${lat}&longitude=${lng}`)
+                  .then(response => response.json())
+                  .then(data => {
+                    const displayName = data && data.display_name;
+                    if (displayName) {
+                      placeInput.value = displayName;
+                    }
+                  });
+                spinner.classList.add("hidden");
+              },
+              () => {
+                locationError.textContent = "Unable to find your location.";
+                locationError.classList.remove('hidden');
+                nearMeButton.disabled = true;
+                spinner.classList.add("hidden");
+              }
+          );
+      } else {
+        locationError.textContent = "Geolocation not supported by your browser.";
+        locationError.classList.remove('hidden');
+        nearMeButton.disabled = true;
+      }
+    });
+
+    // Event for FIND STUFF SOMEWHERE ELSE
+    somewhereElseButton.addEventListener('click', () => {
+        splash.style.transition = 'opacity 1s';
+        splash.style.opacity = 0;
+        setTimeout(() => {
+            splash.style.display = 'none';
+            ui.classList.remove('hidden');
+            placeInput.focus();
+        }, 1000);
+    });
+
   const REVGEO_URL = "/api/revgeo";
   const WEBSOCKET_URL = "{{ WEBSOCKET_HOST }}/ws";
   const ONE_MINUTE = 1000 * 60;
 
-  const STARTUP_STATE = "startup";
-  const NOT_SUPPORTED_STATE = "not-supported";
-  const LISTING_STATE = "listing";
-  let uiState = null;
-
-  function showState(state) {
-    if (state !== uiState) {
-      uiState = state;
-      const appStateContainers = document.querySelectorAll(".app-state-container");
-      appStateContainers.forEach(appStateContainer => {
-        if (appStateContainer.id === `app-state-${state}`) {
-          appStateContainer.classList.remove("hidden");
-        }
-        else {
-          appStateContainer.classList.add("hidden");
-        }
-      });
-    }
-  }
-
-  function showStartupMessage(message) {
-    document.querySelectorAll("#app-state-startup .message-box").forEach(startupMessageBox => {
-      startupMessageBox.textContent = message;
-    });
-  }
-
   let locationInterval = null;
   const locationBeacon = (function() {
-    const DISTANCE_ZERO = 50 /* meters */;
+    const DISTANCE_ZERO = 50; // meters
 
     let locationInfo = {};
     const listeners = [];
@@ -224,121 +370,5 @@ document.addEventListener("DOMContentLoaded", () => {
       }, 5000);
     });
   }
-});
 
-window.initTravelApp = function () {
-    const nearMeButton = document.getElementById('near-me');
-    const somewhereElseButton = document.getElementById('somewhere-else');
-    const locationError = document.getElementById('location-error');
-    const splash = document.querySelector('.splash');
-    const ui = document.querySelector('.ui');
-    const placeInput = document.getElementById('place-input');
-    const nearbyPlacesList = document.getElementById('nearby-places');
-    const spinner = document.getElementById("spinner");
-    let map;
-    let marker;
-
-    spinner.classList.add("hidden");
-
-    // Initialize the map
-    map = new google.maps.Map(document.getElementById('map'), {
-        zoom: 8,
-        center: { lat: 37.7749, lng: -122.4194 }  // Default center: San Francisco
-    });
-
-    // Geolocation function
-    const findNearbyPlaces = (lat, lng) => {
-        map.setCenter({ lat: lat, lng: lng });
-        map.setZoom(14);
-
-        if (marker) marker.setMap(null);
-        marker = new google.maps.Marker({
-            position: { lat: lat, lng: lng },
-            map: map
-        });
-
-        fetch(`/api/pois?latitude=${lat}&longitude=${lng}`)
-          .then(response => response.json())
-          .then(data => {
-              nearbyPlacesList.innerHTML = '';
-              data.forEach(place => {
-                const listItem = document.createElement('li');
-                listItem.textContent = place.title;
-
-                if (place.pageid) {
-                  // Create curved arrow icon with link
-                  const arrowLink = document.createElement('a');
-                  arrowLink.href = `https://en.wikipedia.org/?curid=${place.pageid}`;
-                  arrowLink.target = '_blank';  // Open in new tab
-                  arrowLink.classList.add('arrow-link');
-                  arrowLink.innerHTML = '&#x21B7;';  // Curved arrow symbol
-                  listItem.appendChild(arrowLink);
-                }
-
-                nearbyPlacesList.appendChild(listItem);
-              });
-          });
-    };
-
-    // Event for FIND STUFF NEAR ME
-    nearMeButton.addEventListener('click', () => {
-      spinner.classList.remove("hidden");
-      splash.style.transition = 'opacity 1s';
-      splash.style.opacity = 0;
-      setTimeout(() => {
-          splash.style.display = 'none';
-          ui.classList.remove('hidden');
-      }, 1000);
-
-      if (navigator.geolocation) {
-          navigator.geolocation.getCurrentPosition(
-              (position) => {
-                const lat = position.coords.latitude;
-                const lng = position.coords.longitude;
-                findNearbyPlaces(lat, lng);
-                fetch(`/api/revgeo?latitude=${lat}&longitude=${lng}`)
-                  .then(response => response.json())
-                  .then(data => {
-                    const displayName = data && data.display_name;
-                    if (displayName) {
-                      placeInput.value = displayName;
-                    }
-                  });
-                spinner.classList.add("hidden");
-              },
-              () => {
-                locationError.textContent = "Unable to find your location.";
-                locationError.classList.remove('hidden');
-                nearMeButton.disabled = true;
-                spinner.classList.add("hidden");
-              }
-          );
-      } else {
-        locationError.textContent = "Geolocation not supported by your browser.";
-        locationError.classList.remove('hidden');
-        nearMeButton.disabled = true;
-      }
-    });
-
-    // Event for FIND STUFF SOMEWHERE ELSE
-    somewhereElseButton.addEventListener('click', () => {
-        splash.style.transition = 'opacity 1s';
-        splash.style.opacity = 0;
-        setTimeout(() => {
-            splash.style.display = 'none';
-            ui.classList.remove('hidden');
-            placeInput.focus();
-        }, 1000);
-    });
-
-    // Autocomplete setup
-    const autocomplete = new google.maps.places.Autocomplete(placeInput);
-    autocomplete.addListener('place_changed', () => {
-        const place = autocomplete.getPlace();
-        if (!place.geometry) return;
-
-        const location = place.geometry.location;
-        findNearbyPlaces(location.lat(), location.lng());
-    });
-};
-
+******/

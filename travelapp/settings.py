@@ -76,10 +76,13 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
+                'travelapp.context_processors.global_context',
             ],
         },
     },
 ]
+
+APPEND_SLASH = True  # Paths app and app/ should be equivalent.
 
 # Static files
 
