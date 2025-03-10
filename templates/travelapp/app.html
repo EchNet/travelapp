@@ -4,22 +4,7 @@
   TODO: Add favicon and apple touch icon.
 -->
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Travel App">
-  <meta name="author" content="ech.net">
-  <meta name="keywords" content="keyword1, keyword2, keyword3">
-
-  <meta property="og:title" content="Travel App">
-  <meta property="og:description" content="Travel App">
-  <meta property="og:image" content="https://example.com/image.jpg">
-  <meta property="og:url" content="https://example.com">
-  <meta property="og:type" content="website">
-
-  <meta name="twitter:card" content="https://example.com/card.jpg">
-  <meta name="twitter:title" content="Travel App">
-  <meta name="twitter:description" content="Travel App">
-  <meta name="twitter:image" content="https://example.com/image.jpg">
+  {% include "./app-meta.html" %}
 
   <title>Travel App</title>
 
@@ -42,27 +27,39 @@
   <div id="nav-state-splash" class="nav-state-container splash hidden">
     <button class="fat brand" data-nav="params">Start New Search</button>
     <footer>
-      <a target="_new" href="/coming-soon">About the App</a> |
-      <a target="_new" href="/coming-soon">Privacy</a> |
-      <a target="_new" href="mailto:{{SUPPORT_EMAIL}}">Contact Us</a>
+      <a target="_blank" href="/coming-soon">About the App</a> |
+      <a target="_blank" href="/coming-soon">Privacy</a> |
+      <a target="_blank" href="mailto:{{SUPPORT_EMAIL}}">Contact Us</a>
     </footer>
   </div>
   <div id="nav-state-params" class="nav-state-container params hidden">
-    <section id="day-picker" class="unresolved">
-      <h2>When?<h2>
+    <h1>Let's Get Out There!</h1>
+    <section id="day-picker" class="closed">
+      <div class="closed-var">
+        <span>When: </span><span id="" data-name="when"></span> <a href="#">Change</a>
+      </div>
+      <div class="open-var">
+        <h2>When?</h2>
+        <div><button class="" data-nav="params">Today</button></div>
+        <div><button class="" data-nav="params">Tomorrow</button></div>
+        <div><button class="" data-nav="params">Another Day</button></div>
+      </div>
     </section>
     <section id="place-picker">
-      <h2>Where?</h3>
+      <h2>Where will you be?</h2>
       <div class="opener"></div>
-      <div class="spinner"></div>
+      <div class="spinner hidden"></div>
       <div class="component"><input type="text"/></div>
     </section>
-    <section id="transport-picker">
+    <section id="keywords-editor">
+      <h2>Anything to add?</h2>
+      <div class="opener"></div>
+      <div class="component"><input type="text"/></div>
     </section>
-    <div>
-      <button id="go-button" class="fat brand">GO!</button>
-    </div>
+    <section>
+      <button id="go-button" class="fat brand" disabled>GO!</button>
+    </section>
   </div>
-  <script src="/js/app.js"></script>
 </body>
+  <script src="/js/app.js"></script>
 </html>

@@ -1,10 +1,9 @@
 body, html {
   align-items: center;
   font-family: 'Roboto', sans-serif;
-  font-size: clamp(16px, 1.1vw, 18px);
+  font-size: 16px;
   display: flex;
   height: 100vh;
-  justify-content: center;
   line-height: 1.6;
   margin: 0;
   overflow: hidden;
@@ -12,23 +11,31 @@ body, html {
 }
 
 .nav-state-container {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
+  align-items: center;
   bottom: 0;
+  box-sizing: border-box;
   display: flex;
-  justify-content: center;
+  left: 0;
+  overflow-y: auto;
+  position: absolute;
+  right: 0;
+  top: 0;
 }
 .nav-state-container.splash {
-  align-items: center;
+  justify-content: center;
   background-image: url("/static/img/splash.png");
   background-size: cover;
   background-position: center;
 }
 .nav-state-container.params {
+  align-items: center;
   background: #88ddee;
   flex-direction: column;
+  justify-content: flex-start;
+}
+
+section {
+  margin: 12px auto;
 }
 
 button {
@@ -71,7 +78,7 @@ button.brand:hover:not([disabled]) {
 }
 button.fat {
   border-radius: 1em;
-  border-width: 0.25em;
+  border-width: 0.2em;
   font-size: 1.75em;
   font-weight: 550;
   letter-spacing: 0.25em;
@@ -128,7 +135,6 @@ h3 { font-size: 1.5rem; }
 h4 { font-size: 1.25rem; }
 h5 { font-size: 1rem; }
 h6 { font-size: 0.875rem; }
-
 
 .hidden {
   display: none;
