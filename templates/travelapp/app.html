@@ -13,7 +13,9 @@
 
   <link rel="stylesheet" href="/static/css/styles.css"/>
   <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/pikaday/1.8.0/css/pikaday.min.css">
 
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pikaday/1.8.0/pikaday.min.js"></script>
   <script>
     window.googleMapsLoaded = false;
     window.notifyGoogleMapsLoaded = () => {
@@ -24,7 +26,7 @@
   <script async src="https://maps.googleapis.com/maps/api/js?loading=async&key={{GOOGLE_API_KEY}}&libraries=places&callback=notifyGoogleMapsLoaded"></script>
 </head>
 <body>
-  <div id="nav-state-splash" class="nav-state-container splash hidden">
+  <div class="view-container splash hidden">
     <button class="fat brand" data-nav="params">Start New Search</button>
     <footer>
       <a target="_blank" href="/coming-soon">About the App</a> |
@@ -32,32 +34,33 @@
       <a target="_blank" href="mailto:{{SUPPORT_EMAIL}}">Contact Us</a>
     </footer>
   </div>
-  <div id="nav-state-params" class="nav-state-container params hidden">
-    <h1>Let's Get Out There!</h1>
-    <section id="day-picker" class="closed">
-      <div class="closed-var">
-        <span>When: </span><span id="" data-name="when"></span> <a href="#">Change</a>
-      </div>
-      <div class="open-var">
+  <div class="view-container params hidden">
+    <section class="card">
+      <button class="close-button" data-nav="splash">&times;</button>
+      <section id="day-picker">
         <h2>When?</h2>
-        <div><button class="" data-nav="params">Today</button></div>
-        <div><button class="" data-nav="params">Tomorrow</button></div>
-        <div><button class="" data-nav="params">Another Day</button></div>
-      </div>
-    </section>
-    <section id="place-picker">
-      <h2>Where will you be?</h2>
-      <div class="opener"></div>
-      <div class="spinner hidden"></div>
-      <div class="component"><input type="text"/></div>
-    </section>
-    <section id="keywords-editor">
-      <h2>Anything to add?</h2>
-      <div class="opener"></div>
-      <div class="component"><input type="text"/></div>
-    </section>
-    <section>
-      <button id="go-button" class="fat brand" disabled>GO!</button>
+        <div id="when-value"></div>
+        <div>
+          <button id="today-button" class="pastel-1">Today</button>
+          <button id="tomorrow-button" class="pastel-2">Tomorrow</button>
+        </div>
+        <div>
+          <input id="datepicker" type="text" placeholder="Pick another day"><button id="pick-date-button">OK</button>
+        </div>
+      </section>
+      <section id="place-picker">
+        <h2>Where will you be?</h2>
+        <div class="opener"></div>
+        <div class="component"><input type="text"/></div>
+      </section>
+      <section id="keywords-editor">
+        <h2>Anything to add?</h2>
+        <div class="opener"></div>
+        <div class="component"><input type="text"/></div>
+      </section>
+      <section>
+        <button id="go-button" class="fat brand" disabled>GO!</button>
+      </section>
     </section>
   </div>
 </body>

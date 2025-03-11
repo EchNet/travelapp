@@ -4,27 +4,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const SPLASH = "splash";
   const PARAMS = "params";
-
-  const isNavStateContainer = (container, navState) => (
-    container.id === `nav-state-${navState}`
-  );
-
-  const unhide = (ele) => {
-    ele.classList.remove("hidden");
-  };
-
-  const hide = (ele) => {
-    ele.classList.add("hidden");
-  };
-
-  const fadeOut = (ele) => {
-    ele.style.transition = "opacity 1s";
-    ele.style.opacity = 0;
-    setTimeout(() => {
-      hide(ele);
-      ele.style.opacity = 1;
-    }, 1000);
-  };
+  const NAV_STATES = [ SPLASH, PARAMS ];
 
   const findOpenParamSection = () => false;
 
@@ -59,14 +39,35 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   };
 
+  let datePickerLoaded = false;
+
+  const loadDatePicker = () => {
+
+    if (!datePickerLoaded) {
+      const picker = new Pikaday({
+        field: document.getElementById("datepicker"),
+        minDate: new Date(),
+        maxDate: new Date(new Date().setDate(new Date().getDate() + 30))
+      });
+      datePickerLoaded = true;
+
+      document.getElementById("pick-date-button").addEventListener("click", () => {
+        let selectedDate = picker.getDate();
+        if (selectedDate) {
+          alert(selectedDate);
+        }
+      });
+    }
+  };
+
   const loadPlacePicker = () => {
 
     const spinner = document.querySelector("#place-picker .spinner");
     const opener = document.querySelector("#place-picker .opener");
 
     const buildPlacePicker = () => {
-      hide(spinner);
-      unhide(opener);
+      //hide(spinner);
+      //unhide(opener);
       setTimeout(() => {
         if (!findOpenParamSection()) {
           openParamSection("place-picker");
@@ -78,12 +79,13 @@ document.addEventListener("DOMContentLoaded", () => {
       buildPlacePicker();
     }
     else {
-      unhide(spinner);
+      //unhide(spinner);
       window.addEventListener("googleMapsLoaded", buildPlacePicker, { once: true  });
     }
   };
 
   const loadParams = () => {
+    loadDatePicker();
     loadPlacePicker();
   };
   
@@ -98,18 +100,30 @@ document.addEventListener("DOMContentLoaded", () => {
     if (newNavState !== navState) {
       const loader = STATE_LOADERS[newNavState];
       loader && loader();
-      document.querySelectorAll(".nav-state-container").forEach(container => {
-        const isOldView = isNavStateContainer(container, navState);
-        const isNewView = isNavStateContainer(container, newNavState);
-        isOldView && fadeOut(container);
-        isNewView && unhide(container);
-      });
+
+      const activeView = document.querySelector(".view-container.active");
+      const newView = document.querySelector(`.view-container.${newNavState}`);
+      if (activeView) {
+        activeView.classList.remove("active");
+        activeView.classList.add("fading");
+        setTimeout(() => {
+          activeView.classList.remove("fading");
+          activeView.classList.add("hidden");
+        }, 1100); // Match the transition duration.
+      }
+      newView.classList.remove("hidden");
+      newView.classList.add("active");
+
       navState = newNavState;
     }
   };
 
   const navigate = (newNavState) => {
-    history.pushState({}, "", `/app/${newNavState}`);
+    if (!NAV_STATES.includes(newNavState)) {
+      newNavState = SPLASH;
+    }
+    const url = `/app/${newNavState === SPLASH ? "" : newNavState}`;
+    history.pushState({}, "", url);
     innerNavigate(newNavState);
   };
 
@@ -120,10 +134,10 @@ document.addEventListener("DOMContentLoaded", () => {
   };
 
   document.body.addEventListener("click", (event) => {
-    const target = event.target;
-    if (target.matches("[data-nav]")) {
-      event.preventDefault(); // Prevent default link behavior
-      navigate(target.getAttribute("data-nav"));
+    const targetNavState = event.target.getAttribute("data-nav");
+    if (targetNavState) {
+      event.preventDefault();
+      navigate(targetNavState);
     }
   });
 
@@ -198,17 +212,6 @@ document.addEventListener("DOMContentLoaded", () => {
         locationError.classList.remove('hidden');
         nearMeButton.disabled = true;
       }
-    });
-
-    // Event for FIND STUFF SOMEWHERE ELSE
-    somewhereElseButton.addEventListener('click', () => {
-        splash.style.transition = 'opacity 1s';
-        splash.style.opacity = 0;
-        setTimeout(() => {
-            splash.style.display = 'none';
-            ui.classList.remove('hidden');
-            placeInput.focus();
-        }, 1000);
     });
 
   const REVGEO_URL = "/api/revgeo";
