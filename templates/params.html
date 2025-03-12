@@ -1,0 +1,25 @@
+<div class="view-container params hidden">
+  <section class="card">
+    <button class="close-button" data-nav="splash">&times;</button>
+    <section id="day-picker">
+      <h2 style="text-align: center;">When?</h2>
+      <div id="when-button-group" class="button-group">
+        <button data-value="today" class="active">Today</button>
+        <button data-value="tomorrow">Tomorrow</button>
+        <button id="another-day-button" data-value="other">Another Day</button>
+      </div>
+      <div style="width: 100%; height: 0; overflow: hide; text-align: center;">
+        <input type="text" id="date-picker-anchor" style="position: absolute; visibility: hidden;"/>
+      </div>
+      <div id="date-display" style="font-size: 1.25em; text-align: center;"></div>
+    </section>
+    <section id="place-picker">
+      <h2 style="text-align: center;">Where?</h2>
+      <div class="opener"></div>
+      <div class="component"><input type="text"/></div>
+    </section>
+    <section>
+      <button id="go-button" class="fat brand" disabled>GO!</button>
+    </section>
+  </section>
+</div>

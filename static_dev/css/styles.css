@@ -210,3 +210,36 @@ h2 { font-size: 1.875rem; }
 h3 { font-size: 1.5rem; }
 h4 { font-size: 1.25rem; }
 h5 { font-size: 1rem; }
+
+input[type="text"] {
+  font-size: 1em;
+  padding: 3px 6px;
+}
+
+#day-picker input[type="text"] {
+  border: none;
+  background-color: #ddf3ff;
+}
+
+#day-picker > div {
+  margin: 5px auto;
+}
+
+/* Two-state buttons */
+
+.button-group {
+  display: flex;
+  gap: 0.5em;
+}
+.button-group button {
+  padding: 10px 20px;
+  border: 1px solid #ccc;
+  background: #f0f0f0;
+  cursor: pointer;
+  font-size: 16px;
+  transition: background 0.2s;
+}
+.button-group button.active {
+  background-color: #3399aa;
+  color: white;
+}

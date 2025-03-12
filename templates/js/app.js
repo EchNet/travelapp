@@ -6,11 +6,96 @@ document.addEventListener("DOMContentLoaded", () => {
   const PARAMS = "params";
   const NAV_STATES = [ SPLASH, PARAMS ];
 
-  const findOpenParamSection = () => false;
+  let datePickerLoaded = false;
+  let selectedDate = null;
+  let placePickerLoaded = false;
 
-  const openParamSection = (sectionName) => {};
+  const loadParams = () => {
 
-  const buildMap = () => {
+    const loadDatePicker = () => {
+      // TODO: wait for FlatPickr to load.
+      const buttons = document.querySelectorAll("#when-button-group button");
+      const dateDisplay = document.getElementById("date-display");
+      const anotherDayButton = document.getElementById("another-day-button");
+      const datePickerAnchor = document.getElementById("date-picker-anchor");
+
+      const formatDate = (date) => (
+        date.toLocaleDateString("en-US", { weekday: 'long', month: 'long', day: 'numeric' })
+      );
+
+      const selectDate = (date, show) => {
+        if (show) {
+          dateDisplay.textContent = date ? formatDate(date) : "";
+        }
+        selectedDate = date;
+      };
+
+      const handleButtonClick = (button) => {
+        buttons.forEach(btn => btn.classList.remove("active"));
+        button.classList.add("active");
+
+        const value = button.getAttribute("data-value");
+        let date = new Date();
+        switch (value) {
+        case "today":
+          break;
+        case "tomorrow":
+          date.setDate(date.getDate() + 1);
+          break;
+        default:
+          date = null;
+        }
+        selectDate(date);
+      };
+
+      buttons.forEach(button => {
+        button.addEventListener("click", (e) => handleButtonClick(e.target));
+      });
+
+      selectDate(new Date());  // Initialize selection.
+
+      anotherDayButton.addEventListener("click", () => {
+        flatpickr(datePickerAnchor, {
+            minDate: "today",
+            maxDate: new Date(new Date().setDate(new Date().getDate() + 30)),
+            onClose: function() { datePickerAnchor.blur(); },
+            onChange: selectedDates => selectDate(selectedDates[0], true),
+            static: true,
+            appendTo: document.body,
+            position: "below"
+        }).open();
+      });
+    };
+
+    if (!datePickerLoaded) {
+      loadDatePicker();
+      datePickerLoaded = true;
+    }
+
+    const loadPlacePicker = () => {
+
+      const spinner = document.querySelector("#place-picker .spinner");
+
+      if (window.googleMapsLoaded) {
+        buildPlacePicker();
+      }
+      else {
+        //unhide(spinner);
+        window.addEventListener("googleMapsLoaded", buildPlacePicker, { once: true  });
+      }
+    };
+
+    if (!placePickerLoaded) {
+      //loadPlacePicker();
+      placePickerLoaded = true;
+    }
+  };
+
+  const STATE_LOADERS = {
+    [PARAMS]: loadParams
+  };
+
+  const buildPlacePicker = () => {
     // Initialize the map
     const map = new google.maps.Map(document.querySelector(".place-picker .map"), {
       zoom: 8,
@@ -37,60 +122,6 @@ document.addEventListener("DOMContentLoaded", () => {
         });
       }
     });
-  };
-
-  let datePickerLoaded = false;
-
-  const loadDatePicker = () => {
-
-    if (!datePickerLoaded) {
-      const picker = new Pikaday({
-        field: document.getElementById("datepicker"),
-        minDate: new Date(),
-        maxDate: new Date(new Date().setDate(new Date().getDate() + 30))
-      });
-      datePickerLoaded = true;
-
-      document.getElementById("pick-date-button").addEventListener("click", () => {
-        let selectedDate = picker.getDate();
-        if (selectedDate) {
-          alert(selectedDate);
-        }
-      });
-    }
-  };
-
-  const loadPlacePicker = () => {
-
-    const spinner = document.querySelector("#place-picker .spinner");
-    const opener = document.querySelector("#place-picker .opener");
-
-    const buildPlacePicker = () => {
-      //hide(spinner);
-      //unhide(opener);
-      setTimeout(() => {
-        if (!findOpenParamSection()) {
-          openParamSection("place-picker");
-        }
-      }, 1000);
-    };
-
-    if (window.googleMapsLoaded) {
-      buildPlacePicker();
-    }
-    else {
-      //unhide(spinner);
-      window.addEventListener("googleMapsLoaded", buildPlacePicker, { once: true  });
-    }
-  };
-
-  const loadParams = () => {
-    loadDatePicker();
-    loadPlacePicker();
-  };
-  
-  const STATE_LOADERS = {
-    [PARAMS]: loadParams
   };
 
   let navState;
@@ -147,11 +178,9 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 /******
-
     const nearMeButton = document.getElementById('near-me');
     const somewhereElseButton = document.getElementById('somewhere-else');
     const locationError = document.getElementById('location-error');
-    const ui = document.querySelector('.ui');
     const nearbyPlacesList = document.getElementById('nearby-places');
 
     // Geolocation function

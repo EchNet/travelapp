@@ -1,9 +1,9 @@
-<script id="pikaday-script" src="https://cdnjs.cloudflare.com/ajax/libs/pikaday/1.8.0/pikaday.min.js" defer></script>
+<script id="flatpickr-script" src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
 <script>
-  window.pikadayLoaded = false;
-  document.getElementById("pikada-script").onload = function() {
-    window.pikadayLoaded = true;
-    window.dispatchEvent(new Event("pikadayLoaded"));
+  window.flatpickrLoaded = false;
+  document.getElementById("flatpickr-script").onload = function() {
+    window.flatpickrLoaded = true;
+    window.dispatchEvent(new Event("flatpickrLoaded"));
   };
   window.googleMapsLoaded = false;
   window.notifyGoogleMapsLoaded = function() {
