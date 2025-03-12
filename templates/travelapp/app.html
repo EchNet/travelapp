@@ -1,68 +1,13 @@
 <!DOCTYPE html>
 <html lang="en">
-<!-- 
-  TODO: Add favicon and apple touch icon.
--->
-<head>
-  {% include "./app-meta.html" %}
-
-  <title>Travel App</title>
-
-  <link rel="icon" href="/favicon.ico" type="image/x-icon">
-  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-
-  <link rel="stylesheet" href="/static/css/styles.css"/>
-  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/pikaday/1.8.0/css/pikaday.min.css">
-
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/pikaday/1.8.0/pikaday.min.js"></script>
-  <script>
-    window.googleMapsLoaded = false;
-    window.notifyGoogleMapsLoaded = () => {
-      window.googleMapsLoaded = true;
-      window.dispatchEvent(new Event("googleMapsLoaded"));
-    };
-  </script>
-  <script async src="https://maps.googleapis.com/maps/api/js?loading=async&key={{GOOGLE_API_KEY}}&libraries=places&callback=notifyGoogleMapsLoaded"></script>
-</head>
-<body>
-  <div class="view-container splash hidden">
-    <button class="fat brand" data-nav="params">Start New Search</button>
-    <footer>
-      <a target="_blank" href="/coming-soon">About the App</a> |
-      <a target="_blank" href="/coming-soon">Privacy</a> |
-      <a target="_blank" href="mailto:{{SUPPORT_EMAIL}}">Contact Us</a>
-    </footer>
-  </div>
-  <div class="view-container params hidden">
-    <section class="card">
-      <button class="close-button" data-nav="splash">&times;</button>
-      <section id="day-picker">
-        <h2>When?</h2>
-        <div id="when-value"></div>
-        <div>
-          <button id="today-button" class="pastel-1">Today</button>
-          <button id="tomorrow-button" class="pastel-2">Tomorrow</button>
-        </div>
-        <div>
-          <input id="datepicker" type="text" placeholder="Pick another day"><button id="pick-date-button">OK</button>
-        </div>
-      </section>
-      <section id="place-picker">
-        <h2>Where will you be?</h2>
-        <div class="opener"></div>
-        <div class="component"><input type="text"/></div>
-      </section>
-      <section id="keywords-editor">
-        <h2>Anything to add?</h2>
-        <div class="opener"></div>
-        <div class="component"><input type="text"/></div>
-      </section>
-      <section>
-        <button id="go-button" class="fat brand" disabled>GO!</button>
-      </section>
-    </section>
-  </div>
-</body>
+  <head>
+    {% include "./head.html" %}
+  </head>
+  <body>
+    <div class="content">
+      {% include "./splash.html" %}
+      {% include "./params.html" %}
+    </div>
+  </body>
   <script src="/js/app.js"></script>
 </html>

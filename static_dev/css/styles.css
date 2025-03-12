@@ -1,25 +1,19 @@
 body, html {
-  align-items: center;
   font-family: 'Roboto', sans-serif;
   font-size: 16px;
-  display: flex;
-  height: 100vh;
   line-height: 1.6;
   margin: 0;
-  overflow: hidden;
+  min-height: 100vh;
+  overflow-x: hidden;
+  overflow-y: auto;
   padding: 0;
+  position: relative;
+  scroll-snap-type: none;
 }
 
+/* View stack with smooth transitions */
+
 .view-container {
-  align-items: center;
-  bottom: 0;
-  box-sizing: border-box;
-  display: flex;
-  left: 0;
-  overflow-y: auto;
-  position: absolute;
-  right: 0;
-  top: 0;
   transition: opacity 1.1s ease-in-out;
   visibility: hidden;
 }
@@ -34,20 +28,55 @@ body, html {
   z-index: 1;
 }
 .view-container.hidden {
+  display: none;
   opacity: 0;
   visibility: hidden;
-  z-index: 0;
 }
+
+/* The splash screen */
+
 .view-container.splash {
-  justify-content: center;
+  align-items: center;
+  height: 100vh;
   background-image: url("/static/img/splash.png");
   background-size: cover;
   background-position: center;
+  display: flex;
+  justify-content: center;
+  left: 0;
+  position: absolute;
+  right: 0;
+  top: 0;
 }
+
+footer {
+  align-items: center;
+  bottom: 0;
+  position: absolute;
+  height: 7vh;
+  display: flex;
+  justify-content: space-around;
+  text-align: center;
+  width: 100%;
+}
+footer a {
+  color: #337077;
+  text-decoration: none;
+}
+footer a:hover {
+  text-decoration: underline;
+}
+
+/* The parameter selector screen */
+
 .view-container.params {
   background: #bcdce5;
-  flex-direction: column;
-  justify-content: center;
+  min-height: 100vh;
+  padding: 20px 0;
+}
+.view-container.params > section.card {
+  max-width: 400px;
+  padding: 20px 0;
 }
 
 section {
@@ -64,6 +93,8 @@ section.card {
   flex-direction: column;
   padding: 32px;
 }
+
+/* Buttons */
 
 button {
   border: 1px solid #888;
@@ -140,6 +171,8 @@ button.fat {
   color: #222;
 }
 
+/* Google Places autocomplete */
+
 .place-picker input {
   width: 100%;
   padding: 10px;
@@ -153,18 +186,7 @@ button.fat {
   margin-bottom: 10px;
 }
 
-footer {
-  font-size: 0.8em;
-  bottom: 0;
-  position: absolute;
-}
-footer a {
-  color: #337077;
-  text-decoration: none;
-}
-footer a:hover {
-  text-decoration: underline;
-}
+/* Wait spinner */
 
 .spinner {
   border: 8px solid rgba(0, 0, 0, 0.1);
@@ -188,8 +210,3 @@ h2 { font-size: 1.875rem; }
 h3 { font-size: 1.5rem; }
 h4 { font-size: 1.25rem; }
 h5 { font-size: 1rem; }
-h6 { font-size: 0.875rem; }
-
-.error {
-  color: red;
-}

@@ -1,0 +1,15 @@
+<script id="pikaday-script" src="https://cdnjs.cloudflare.com/ajax/libs/pikaday/1.8.0/pikaday.min.js" defer></script>
+<script>
+  window.pikadayLoaded = false;
+  document.getElementById("pikada-script").onload = function() {
+    window.pikadayLoaded = true;
+    window.dispatchEvent(new Event("pikadayLoaded"));
+  };
+  window.googleMapsLoaded = false;
+  window.notifyGoogleMapsLoaded = function() {
+    window.googleMapsLoaded = true;
+    window.dispatchEvent(new Event("googleMapsLoaded"));
+  };
+</script>
+<script async src="https://maps.googleapis.com/maps/api/js?loading=async&key={{GOOGLE_API_KEY}}&libraries=places&callback=notifyGoogleMapsLoaded"></script>
+
