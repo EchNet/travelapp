@@ -13,7 +13,6 @@ requirements.flag
 .DS_Store
 .idea
 *.swp
-devsetup
 google-creds.json
 
 \.vscode/settings\.json

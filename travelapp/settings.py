@@ -194,3 +194,4 @@ LOGGING = {
 
 # API Keys
 GOOGLE_API_KEY = config("GOOGLE_API_KEY", default="")
+GOOGLE_MAP_ID = config("GOOGLE_MAP_ID", default="")

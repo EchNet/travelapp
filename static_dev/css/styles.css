@@ -93,6 +93,39 @@ section.card {
   padding: 32px;
 }
 
+section.card > section {
+  width: 100%;
+  text-align: center;
+}
+
+/* Parameter selector: date */
+
+#when-button-group {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+
+#date-display {
+  color: #432;
+  margin-top: 5px;
+}
+
+/* Parameter selector: place */
+
+#place-picker input[type='text'] {
+  box-sizing: border-box;
+  padding: 10px;
+  width: 100%;
+}
+
+.map {
+  aspect-ratio: 1 / 1;
+  width: 100%;
+  height: 400px;
+}
+
+
 /* Buttons */
 
 button {
@@ -170,24 +203,6 @@ button.fat {
   color: #222;
 }
 
-/* Google Places autocomplete */
-
-#place-picker {
-  width: 100%;
-}
-
-#place-picker input[type='text'] {
-  box-sizing: border-box;
-  padding: 10px;
-  width: 100%;
-}
-
-.map {
-  aspect-ratio: 1 / 1;
-  width: 100%;
-  height: 400px;
-}
-
 /* Wait spinner */
 
 .spinner {
@@ -217,14 +232,9 @@ input[type="text"] {
   font-size: 1em;
   padding: 3px 6px;
 }
-
-#day-picker input[type="text"] {
-  border: none;
-  background-color: #ddf3ff;
-}
-
-#day-picker > div {
-  margin: 5px auto;
+input[type="text"]:placeholder {
+  color: rgba(0, 0, 0, 0.5);
+  font-weight: 300;
 }
 
 /* Two-state buttons */

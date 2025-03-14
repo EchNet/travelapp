@@ -14,7 +14,7 @@ from django.views.generic.base import RedirectView
 
 def js_template_view(request, filename):
   try:
-    content = render_to_string(f'js/{filename}.js')
+    content = render_to_string(f"js/{filename}.js", context={}, request=request)
     return HttpResponse(content, content_type='application/javascript')
   except Exception as e:
     return HttpResponse(f'Error: {str(e)}', status=404)

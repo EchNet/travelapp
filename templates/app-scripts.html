@@ -1,15 +1,13 @@
 <script async id="flatpickr-script" src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
 <script>
-  window.flatpickrLoaded = false;
   document.getElementById("flatpickr-script").onload = function() {
-    window.flatpickrLoaded = true;
     window.dispatchEvent(new Event("flatpickrLoaded"));
   };
-  window.googleMapsLoaded = false;
+</script>
+<script>
   window.notifyGoogleMapsLoaded = function() {
     window.googleMapsLoaded = true;
     window.dispatchEvent(new Event("googleMapsLoaded"));
   };
 </script>
-<script async src="https://maps.googleapis.com/maps/api/js?loading=async&key={{GOOGLE_API_KEY}}&libraries=places&callback=notifyGoogleMapsLoaded"></script>
-
+<script async src="https://maps.googleapis.com/maps/api/js?loading=async&key={{GOOGLE_API_KEY}}&libraries=places,marker&callback=notifyGoogleMapsLoaded"></script>
