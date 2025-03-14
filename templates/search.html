@@ -1,7 +1,8 @@
-<div class="view-container params hidden">
+<div class="view-container search hidden">
   <section class="card">
     <button class="close-button" data-nav="splash">&times;</button>
-    <section id="day-picker">
+    <section id="date-picker">
+      <div class="spinner hidden"></div>
       <h2 style="text-align: center;">When?</h2>
       <div id="when-button-group" class="button-group">
         <button data-value="today" class="active">Today</button>
@@ -14,11 +15,13 @@
       <div id="date-display" style="font-size: 1.25em; text-align: center;"></div>
     </section>
     <section id="place-picker">
+      <div class="spinner hidden"></div>
       <h2 style="text-align: center;">Where?</h2>
-      <div class="opener"></div>
-      <div class="component"><input type="text"/></div>
+      <input type="text" placeholder="A Place Name"/>
+      <div class="map hidden"></div>
     </section>
-    <section>
+    <section id="go-div">
+      <div class="spinner hidden"></div>
       <button id="go-button" class="fat brand" disabled>GO!</button>
     </section>
   </section>

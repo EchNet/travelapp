@@ -3,137 +3,51 @@
 document.addEventListener("DOMContentLoaded", () => {
 
   const SPLASH = "splash";
-  const PARAMS = "params";
-  const NAV_STATES = [ SPLASH, PARAMS ];
+  const SEARCH = "search";
+  const RESULTS = "results";
+  const DETAILS = "details";
+  const VIEWS = [ SPLASH, SEARCH, RESULTS, DETAILS ];
 
-  let datePickerLoaded = false;
-  let selectedDate = null;
-  let placePickerLoaded = false;
-
-  const loadParams = () => {
-
-    const loadDatePicker = () => {
-      // TODO: wait for FlatPickr to load.
-      const buttons = document.querySelectorAll("#when-button-group button");
-      const dateDisplay = document.getElementById("date-display");
-      const anotherDayButton = document.getElementById("another-day-button");
-      const datePickerAnchor = document.getElementById("date-picker-anchor");
-
-      const formatDate = (date) => (
-        date.toLocaleDateString("en-US", { weekday: 'long', month: 'long', day: 'numeric' })
-      );
-
-      const selectDate = (date, show) => {
-        if (show) {
-          dateDisplay.textContent = date ? formatDate(date) : "";
+  /**
+   * Construct a bindable variable.
+   */
+  function useState(initialValue) {
+    const EVENT_TYPE = "valueChanged";
+    let value = initialValue;
+    const beacon = new EventTarget();
+    const it = {
+      set: (newValue) => {
+        if (value !== newValue) {
+          const oldValue = value;
+          value = newValue;
+          beacon.dispatchEvent(new Event(EVENT_TYPE, { target: it }));
         }
-        selectedDate = date;
-      };
-
-      const handleButtonClick = (button) => {
-        buttons.forEach(btn => btn.classList.remove("active"));
-        button.classList.add("active");
-
-        const value = button.getAttribute("data-value");
-        let date = new Date();
-        switch (value) {
-        case "today":
-          break;
-        case "tomorrow":
-          date.setDate(date.getDate() + 1);
-          break;
-        default:
-          date = null;
-        }
-        selectDate(date);
-      };
-
-      buttons.forEach(button => {
-        button.addEventListener("click", (e) => handleButtonClick(e.target));
-      });
-
-      selectDate(new Date());  // Initialize selection.
-
-      anotherDayButton.addEventListener("click", () => {
-        flatpickr(datePickerAnchor, {
-            minDate: "today",
-            maxDate: new Date(new Date().setDate(new Date().getDate() + 30)),
-            onClose: function() { datePickerAnchor.blur(); },
-            onChange: selectedDates => selectDate(selectedDates[0], true),
-            static: true,
-            appendTo: document.body,
-            position: "below"
-        }).open();
-      });
-    };
-
-    if (!datePickerLoaded) {
-      loadDatePicker();
-      datePickerLoaded = true;
-    }
-
-    const loadPlacePicker = () => {
-
-      const spinner = document.querySelector("#place-picker .spinner");
-
-      if (window.googleMapsLoaded) {
-        buildPlacePicker();
-      }
-      else {
-        //unhide(spinner);
-        window.addEventListener("googleMapsLoaded", buildPlacePicker, { once: true  });
+      },
+      addChangeListener: (listener, options) => {
+        beacon.addEventListener(EVENT_TYPE, listener, options);
       }
     };
-
-    if (!placePickerLoaded) {
-      //loadPlacePicker();
-      placePickerLoaded = true;
-    }
-  };
+    Object.defineProperty(it, "value", {
+      get: function() {
+        return value;
+      }
+    });
+    return it;
+  }
 
   const STATE_LOADERS = {
-    [PARAMS]: loadParams
+    [SEARCH]: {% include "js/search.js" %}
   };
 
-  const buildPlacePicker = () => {
-    // Initialize the map
-    const map = new google.maps.Map(document.querySelector(".place-picker .map"), {
-      zoom: 8,
-      center: { lat: 37.7749, lng: -122.4194 }  // Default center: San Francisco
-    });
+  let viewId;
 
-    let marker;
-
-    // Autocomplete setup
-    const placeInput = document.querySelector("#place-picker .component input");
-    const autocomplete = new google.maps.places.Autocomplete(placeInput);
-    autocomplete.addListener("place_changed", () => {
-      const place = autocomplete.getPlace();
-      if (place.geometry) {
-        const location = place.geometry.location;
-        const lat = location.lat();
-        const lng = location.lng();
-        map.setCenter({ lat: lat, lng: lng });
-        map.setZoom(14);
-        if (marker) marker.setMap(null);
-        marker = new google.maps.Marker({
-          position: { lat: lat, lng: lng },
-          map: map
-        });
-      }
-    });
-  };
-
-  let navState;
-  let navParams;
-
-  const innerNavigate = (newNavState) => {
-    if (newNavState !== navState) {
-      const loader = STATE_LOADERS[newNavState];
+  const innerNavigate = (newViewId) => {
+    if (newViewId !== viewId) {
+      const loader = STATE_LOADERS[newViewId];
       loader && loader();
 
       const activeView = document.querySelector(".view-container.active");
-      const newView = document.querySelector(`.view-container.${newNavState}`);
+      const newView = document.querySelector(`.view-container.${newViewId}`);
       if (activeView) {
         activeView.classList.remove("active");
         activeView.classList.add("fading");
@@ -145,23 +59,23 @@ document.addEventListener("DOMContentLoaded", () => {
       newView.classList.remove("hidden");
       newView.classList.add("active");
 
-      navState = newNavState;
+      viewId = newViewId;
     }
   };
 
-  const navigate = (newNavState) => {
-    if (!NAV_STATES.includes(newNavState)) {
-      newNavState = SPLASH;
+  const navigate = (newView) => {
+    if (!VIEWS.includes(newView)) {
+      newView = SPLASH;
     }
-    const url = `/app/${newNavState === SPLASH ? "" : newNavState}`;
+    const url = `/app/${newView === SPLASH ? "" : newView}`;
     history.pushState({}, "", url);
-    innerNavigate(newNavState);
+    innerNavigate(newView);
   };
 
   const renderLocation = () => {
     const pathComps = window.location.pathname.split("/");
-    const navState = (pathComps.length > 2 && pathComps[1] === "app" && pathComps[2]) || SPLASH;
-    innerNavigate(navState);
+    const view = (pathComps.length > 2 && pathComps[1] === "app" && pathComps[2]) || SPLASH;
+    innerNavigate(view);
   };
 
   document.body.addEventListener("click", (event) => {
@@ -178,70 +92,7 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 /******
-    const nearMeButton = document.getElementById('near-me');
-    const somewhereElseButton = document.getElementById('somewhere-else');
-    const locationError = document.getElementById('location-error');
-    const nearbyPlacesList = document.getElementById('nearby-places');
 
-    // Geolocation function
-    const findNearbyPlaces = (lat, lng) => {
-
-        fetch(`/api/pois?latitude=${lat}&longitude=${lng}`)
-          .then(response => response.json())
-          .then(data => {
-              nearbyPlacesList.innerHTML = '';
-              data.forEach(place => {
-                const listItem = document.createElement('li');
-                listItem.textContent = place.title;
-
-                if (place.pageid) {
-                  // Create curved arrow icon with link
-                  const arrowLink = document.createElement('a');
-                  arrowLink.href = `https://en.wikipedia.org/?curid=${place.pageid}`;
-                  arrowLink.target = '_blank';  // Open in new tab
-                  arrowLink.classList.add('arrow-link');
-                  arrowLink.innerHTML = '&#x21B7;';  // Curved arrow symbol
-                  listItem.appendChild(arrowLink);
-                }
-
-                nearbyPlacesList.appendChild(listItem);
-              });
-          });
-    };
-
-    // Event for FIND STUFF NEAR ME
-    nearMeButton.addEventListener('click', () => {
-      spinner.classList.remove("hidden");
-
-      if (navigator.geolocation) {
-          navigator.geolocation.getCurrentPosition(
-              (position) => {
-                const lat = position.coords.latitude;
-                const lng = position.coords.longitude;
-                findNearbyPlaces(lat, lng);
-                fetch(`/api/revgeo?latitude=${lat}&longitude=${lng}`)
-                  .then(response => response.json())
-                  .then(data => {
-                    const displayName = data && data.display_name;
-                    if (displayName) {
-                      placeInput.value = displayName;
-                    }
-                  });
-                spinner.classList.add("hidden");
-              },
-              () => {
-                locationError.textContent = "Unable to find your location.";
-                locationError.classList.remove('hidden');
-                nearMeButton.disabled = true;
-                spinner.classList.add("hidden");
-              }
-          );
-      } else {
-        locationError.textContent = "Geolocation not supported by your browser.";
-        locationError.classList.remove('hidden');
-        nearMeButton.disabled = true;
-      }
-    });
 
   const REVGEO_URL = "/api/revgeo";
   const WEBSOCKET_URL = "{{ WEBSOCKET_HOST }}/ws";
@@ -385,14 +236,6 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  // MAIN PROGRAM
-
-  if (!navigator.geolocation) {
-    showState(NOT_SUPPORTED_STATE);
-  }
-  else {
-    showState(STARTUP_STATE);
-    showStartupMessage("Detecting your location...");
     startLocationInterval();
     locationBeacon.addListener((locationInfo) => {
       showStartupMessage(`You are at ${locationInfo.display_address}`);
@@ -400,7 +243,5 @@ document.addEventListener("DOMContentLoaded", () => {
         startPointOfInterestFlow(locationInfo);
         showState(LISTING_STATE);
       }, 5000);
-    });
-  }
 
 ******/
