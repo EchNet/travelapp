@@ -28,8 +28,24 @@ class GeoPoint:
     if lat is None or lng is None:
       raise Exception("usage: GeoPoint(lat=45.0, lng=50.0)")
 
-    self.lat = validate_latitude(lat)
-    self.lng = validate_longitude(lng)
+    self._lat = validate_latitude(lat)
+    self._lng = validate_longitude(lng)
+
+  @property
+  def lat(self):
+    return self._lat
+
+  @property
+  def lng(self):
+    return self._lng
+
+  @property
+  def latitude(self):
+    return self._lat
+
+  @property
+  def longitude(self):
+    return self._lng
 
   def __str__(self):
     return f"({self.lat},{self.lng})"
