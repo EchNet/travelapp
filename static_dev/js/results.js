@@ -1,8 +1,13 @@
 import resultsQueue from "./resultsQueue.js";
+import { when, where } from "./model.js";
 
 function loadResultsView() {
 
   const container = document.querySelector(".view-container.results section");
+  const whenSpan = container.querySelectorAll("span[data-value='when']")
+  whenSpan.forEach((span) => span.textContent = [ "today", "tomorrow" ].includes(when.value) ? when.value : `on ${when.value}`);
+  const whereSpan = container.querySelectorAll("span[data-value='where']")
+  whereSpan.forEach((span) => span.textContent = where.value);
 
   const initializeResultsCollector = () => {
 
@@ -18,6 +23,7 @@ function loadResultsView() {
   };
 
   const showError = (e) => {
+    console.error(e);
     const tile = document.createElement("p");
     tile.textContent = e.toString();
     container.appendChild(tile);

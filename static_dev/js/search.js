@@ -44,15 +44,15 @@ function loadSearchView(app) {
         let date = new Date();
         switch (value) {
         case "today":
-          where.set("today")
+          when.set("today")
           break;
         case "tomorrow":
           date.setDate(date.getDate() + 1);
-          where.set("tomorrow")
+          when.set("tomorrow")
           break;
         default:
           date = null;
-          where.set("")
+          when.set("")
         }
         selectedDate.set(date);
         dateDisplay.textContent = "";
@@ -74,6 +74,10 @@ function loadSearchView(app) {
         }).open();
       });
     };
+
+    if (!when.value) {
+      when.set("today");
+    }
 
     whenFlatpickrLoaded(() => {
       spinner.classList.add("hidden");
@@ -217,6 +221,7 @@ function loadSearchView(app) {
         selectedPlace.set(window.geolocation);
         kickOffReverseGeo((placeName) => {
           autocomplete.showPlaceName(placeName);
+          where.set(placeName);
           finish();
         })
       }
