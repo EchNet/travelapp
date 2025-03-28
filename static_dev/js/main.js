@@ -21,7 +21,7 @@ window.addEventListener("pageshow", () => {
   const innerNavigate = (newViewId) => {
     if (newViewId !== viewId) {
       const loader = STATE_LOADERS[newViewId];
-      loader && loader();
+      loader && loader(app);
 
       const activeView = document.querySelector(".view-container.active");
       if (activeView) {
@@ -59,6 +59,8 @@ window.addEventListener("pageshow", () => {
     const viewId = (pathComps.length > 2 && pathComps[1] === "app" && pathComps[2]) || SPLASH;
     innerNavigate(viewId);
   };
+
+  const app = { navigate, SPLASH, SEARCH, RESULTS, DETAILS, VIEWS };
 
   document.body.addEventListener("click", (event) => {
     const targetNavState = event.target.getAttribute("data-nav");

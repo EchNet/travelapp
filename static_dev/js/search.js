@@ -1,7 +1,7 @@
-import { selectedDate, selectedPlace } from "./model.js";
+import { selectedDate, selectedPlace, where, when } from "./model.js";
 import resultsQueue from "./resultsQueue.js";
 
-function loadSearchView() {
+function loadSearchView(app) {
 
   // Initialize Date Picker
 
@@ -44,12 +44,15 @@ function loadSearchView() {
         let date = new Date();
         switch (value) {
         case "today":
+          where.set("today")
           break;
         case "tomorrow":
           date.setDate(date.getDate() + 1);
+          where.set("tomorrow")
           break;
         default:
           date = null;
+          where.set("")
         }
         selectedDate.set(date);
         dateDisplay.textContent = "";
@@ -122,7 +125,9 @@ function loadSearchView() {
       });
       mapDiv.classList.remove("hidden");
 
-      const onPlaceSelection = () => {
+      // Autocomplete setup
+      const autocomplete = new google.maps.places.Autocomplete(placeInput);
+      autocomplete.addListener("place_changed", () => {
         const place = autocomplete.getPlace();
         if (place.geometry) {
           const location = place.geometry.location;
@@ -131,11 +136,8 @@ function loadSearchView() {
           zoomAndMark({ lat, lng });
           selectedPlace.set({ lat, lng });
         }
-      };
-
-      // Autocomplete setup
-      const autocomplete = new google.maps.places.Autocomplete(placeInput);
-      autocomplete.addListener("place_changed", onPlaceSelection);
+        where.set(place.display_name || "");
+      });
 
       // Marker logic.
       let marker;
@@ -158,8 +160,9 @@ function loadSearchView() {
       placeInput.addEventListener("input", clearMark);
 
       const showPlaceName = (newValue) => {
-        if (newValue && !placeInput.value) {
-          placeInput.value = newValue;
+        if (!placeInput.value) {
+          placeInput.value = newValue || "";
+          where.set(newValue || "");
         }
       };
 
@@ -167,6 +170,26 @@ function loadSearchView() {
         zoomAndMark,
         showPlaceName
       };
+    };
+
+    const extractPlaceName = (revgeoData) => {
+      const components = [];
+      const address = revgeoData.address;
+      if (address) {
+        if (address.city) {
+          components.push(address.city);
+          if (address.state) {
+            components.push(address.state);
+            if (address.country_code) {
+              components.push(address.country_code.toUpperCase())
+            }
+          }
+          else if (address.country) {
+            components.push(address.country);
+          }
+        }
+      }
+      return components.length ? components.join(", ") : "";
     };
 
     const kickOffReverseGeo = (callback) => {
@@ -179,10 +202,10 @@ function loadSearchView() {
       })
       .then((response) => response.json())
       .then((data) => {
-        callback(data.display_name);
+        callback(extractPlaceName(data));
       })
       .catch((e) => {
-        console.error(e);
+        cnsole.error(e);
         callback();
       })
     };
@@ -231,38 +254,25 @@ function loadSearchView() {
     selectedDate.addChangeListener(enableOrDisableGoButton);
     selectedPlace.addChangeListener(enableOrDisableGoButton);
 
-    // Geolocation function
-    const findNearbyPlaces = (lat, lng) => {
-      spinner.classList.remove("hidden");
+    // Go button action.
+    goButton.addEventListener("click", () => (
+      ((lat, lng) => {
+        spinner.classList.remove("hidden");
+        resultsQueue.prime();
 
-      fetch(`/api/pois?latitude=${lat}&longitude=${lng}`)
-        .then(response => response.json())
-        .then(data => {
-          data.forEach(place => {
-            if (place.pageid) {
-              place.href = `https://en.wikipedia.org/?curid=${place.pageid}`;
-            }
+        fetch(`/api/ao?latitude=${lat}&longitude=${lng}`)
+          .then(response => response.json())
+          .then(data => {
+            const readUrl = data.read_url;
+            resultsQueue.poll(readUrl);
+            spinner.classList.add("hidden");
+            app.navigate(app.RESULTS)
           })
-          spinner.classList.add("hidden");
-          transmitSearchResults(data);
-        });
-    };
-
-    goButton.addEventListener("click", () => {
-      findNearbyPlaces(selectedPlace.value.lat, selectedPlace.value.lng);
-    });
-  };
-
-  const transmitSearchResults = (searchResults) => {
-    if (searchResults && searchResults.length) {
-      const interval = setInterval(() => {
-        const obj = searchResults.shift();
-        resultsQueue.enque(obj);
-        if (searchResults.length === 0) {
-          clearInterval(interval);
-        }
-      }, 1200);
-    }
+          .catch(e => {
+            resultsQueue.showError(e);
+          });
+      })(selectedPlace.value.lat, selectedPlace.value.lng)
+    ));
   };
 
   // Execute.

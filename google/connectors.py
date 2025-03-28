@@ -18,7 +18,7 @@ USEFUL_PLACE_TYPES = (
 )
 
 
-class PlacesByGeoConnector:
+class PlacesApiConnector:
 
   @classmethod
   def get_places_by_geo(cls, geo_point):

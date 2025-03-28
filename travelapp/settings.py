@@ -54,6 +54,7 @@ INSTALLED_APPS = [
 ]
 
 MIDDLEWARE = [
+    'travelapp.middleware.Json404Middleware',
     'django.middleware.security.SecurityMiddleware',
     "whitenoise.middleware.WhiteNoiseMiddleware",  # to serve static files
     'django.contrib.sessions.middleware.SessionMiddleware',
@@ -63,6 +64,10 @@ MIDDLEWARE = [
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
+
+REST_FRAMEWORK = {
+    "EXCEPTION_HANDLER": "travelapp.utils.custom_exception_handler",
+}
 
 ROOT_URLCONF = 'travelapp.urls'
 

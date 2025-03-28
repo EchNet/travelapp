@@ -7,13 +7,20 @@ function loadResultsView() {
   const initializeResultsCollector = () => {
 
     function emptyQueue() {
-      for (var item = null; (item = resultsQueue.deque()) != null; ) {
+      for (var item = null; (item = resultsQueue.dequeue()) != null; ) {
         putTile(item);
       }
     }
 
-    resultsQueue.addListener(emptyQueue);
+    resultsQueue.addQueueListener(emptyQueue);
+    resultsQueue.addErrorListener(showError);
     emptyQueue();
+  };
+
+  const showError = (e) => {
+    const tile = document.createElement("p");
+    tile.textContent = e.toString();
+    container.appendChild(tile);
   };
 
   const putTile = (item) => {
@@ -58,4 +65,3 @@ function loadResultsView() {
 }
 
 export default loadResultsView;
-
