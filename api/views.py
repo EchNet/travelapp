@@ -28,8 +28,8 @@ def reverse_geo_view(request):
   """
     API endpoint to fetch the location name based on latitude and longitude.
   """
-  latitude = request.data.get("latitude") or request.GET.get("latitude")
-  longitude = request.data.get("longitude") or request.GET.get("longitude")
+  latitude = request.data.get("lat") or request.GET.get("lat")
+  longitude = request.data.get("lng") or request.GET.get("lng")
 
   if latitude is None or longitude is None:
     return Response({"error": "Latitude and longitude are required."},
@@ -52,65 +52,41 @@ def reverse_geo_view(request):
     return Response({"error": "Unable to determine location."}, status=status.HTTP_404_NOT_FOUND)
 
 
-@api_view(['GET'])
+@api_view(['POST'])
 def open_nearby_activities_stream(request):
   """
     API endpoint to initiate the fetching of nearby activities based on geolocation.
   """
-  latitude = request.GET.get("latitude")
-  longitude = request.GET.get("longitude")
+  import time
+  latitude = request.data.get("lat")
+  longitude = request.data.get("lng")
   if latitude is None or longitude is None:
     return Response({"error": "Latitude and longitude are required."},
                     status=status.HTTP_400_BAD_REQUEST)
-
-  read_url = build_url("activity_stream_read",
-                       query_params={
-                           "latitude": latitude,
-                           "longitude": longitude,
-                       })
-
-  return Response({"read_url": read_url}, status=status.HTTP_200_OK)
+  time.sleep(1)
+  return Response({"stream_id": f"{latitude},{longitude}"}, status=status.HTTP_200_OK)
 
 
 @api_view(['GET'])
-def read_nearby_activities_stream(request):
+def read_nearby_activities_stream(request, stream_id):
   """
     API endpoint to fetch of nearby activities based on geolocation.
   """
-  latitude = request.GET.get("latitude")
-  longitude = request.GET.get("longitude")
-  if latitude is None or longitude is None:
-    return Response({"error": "Latitude and longitude are required."},
-                    status=status.HTTP_400_BAD_REQUEST)
+  [lat, lng] = stream_id.split(",")
+  activities = PlacesApiConnector.get_places_by_geo(GeoPoint(lat, lng))
 
-  page = request.GET.get("page")
-  if page is None:
-    page = 0
-  else:
-    try:
-      page = int(page)
-    except ValueError:
-      return Response({"error": f"Bad page value: {page}."}, status=status.HTTP_400_BAD_REQUEST)
-
-  activities = PlacesApiConnector.get_places_by_geo(GeoPoint(latitude, longitude))
-
+  page = 0
   PAGE_SIZE = 10
   start_index = PAGE_SIZE * page
   end_index = start_index + PAGE_SIZE
 
   response_data = {
+      "lat": 0,
+      "lng": 0,
+      "where": "Here",
+      "when": "Now",
       "activities": activities[start_index:end_index],
+      "final": True,
   }
-
-  if len(activities) <= end_index:
-    response_data.update({
-        "read_url":
-        build_url("activity_stream_read",
-                  query_params={
-                      "latitude": latitude,
-                      "longitude": longitude,
-                      "page": page + 1
-                  })
-    })
 
   return Response(response_data, status=status.HTTP_200_OK)

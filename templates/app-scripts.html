@@ -3,11 +3,6 @@
 </script>
 <script async id="flatpickr-script" src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
 <script>
-  document.getElementById("flatpickr-script").onload = function() {
-    window.dispatchEvent(new Event("flatpickrLoaded"));
-  };
-</script>
-<script>
   window.notifyGoogleMapsLoaded = function() {
     window.googleMapsLoaded = true;
     window.dispatchEvent(new Event("googleMapsLoaded"));

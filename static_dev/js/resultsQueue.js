@@ -1,80 +1,86 @@
-import useState from "./useState.js";
+import { readActivityStream } from "./apiconn.js";
 
 /****
   Do this on back end:
   place.href = `https://en.wikipedia.org/?curid=${place.pageid}`;
 ****/
 
+const EVENT_TYPES = [ "reset", "metaready", "dataready", "error" ];
+
 const queue = (function() {
-  const queueImpl = useState([]);
-  const errorImpl = useState();
+  const beacon = new EventTarget();
+  let streamId = null;
+  let interval = null;
+  let queueImpl = [];
 
-  const enqueueAll = (list) => (
-    list?.length && queueImpl.set([ ...queueImpl.value, ...list ])
-  );
-
-  const dequeue = () => (
-    queueImpl.value.shift()
-  );
-
-  const addQueueListener = (listener) => (
-    queueImpl.addChangeListener(listener)
-  );
-
-  const addErrorListener = (listener) => (
-    errorImpl.addChangeListener(listener)
-  );
-
-  const prime = () => {
-    queueImpl.set([]);
-    errorImpl.set(null);
+  const enqueueAll = (list) => {
+    if (list?.length) {
+      queueImpl = [ ...queueImpl, ...list ];
+      return list.length;
+    }
   };
 
-  const poll = (readUrl) => {
-    let interval = null;
-    let fetching = false;
+  const dequeue = () => (
+    queueImpl.shift()
+  );
 
-    const terminatePoll = () => {
-      clearInterval(interval);
-    };
+  const addEventListener = (listener, options) => (
+    EVENT_TYPES.forEach((type) => beacon.addEventListener(type, listener, options))
+  );
+
+  const prime = (newStreamId) => {
+    let fetching = false;
+    const oldStreamId = streamId;
+    streamId = newStreamId;
+
+    beacon.dispatchEvent(new CustomEvent("reset", { details: { newStreamId, oldStreamId }}));
 
     const continuePolling = () => {
-      fetching = true;
-      fetch(readUrl)
-        .then(response => response.json())
-        .then(data => {
-          enqueueAll(data.activities);
-          readUrl = data.read_url;
-          if (data.final) {
-            terminatePoll();
-          }
-          fetching = false;
-        })
-        .catch((e) => {
-          showError(e);
-          terminatePoll();
-          fetching = false;
-        })
+      if (!fetching) {
+        fetching = true;
+        readActivityStream(streamId)
+          .then(({ activities, final }) => {
+            fetching = false;
+            beacon.dispatchEvent(new CustomEvent("metaready"));
+            if (enqueueAll(activities)) {
+              beacon.dispatchEvent(new CustomEvent("dataready", { details: { activities, final }}));
+              if (final) {
+                pause();
+              }
+            }
+          })
+          .catch((error) => {
+            fetching = false;
+            beacon.dispatchEvent(new CustomEvent("error", { details: { error } }));
+            pause();
+          });
+      }
     };
 
     interval = setInterval(continuePolling, 5 * 1000);
-
     continuePolling();
   };
 
-  const showError = (e) => {
-    console.error(e);
-    errorImpl.set(e);
+  const pause = () => {
+    clearInterval(interval);
   };
 
-  return {
-    addQueueListener,
-    addErrorListener,
+  const resume = () => {
+  };
+
+  const obj = {
+    addEventListener,
+    pause,
+    resume,
     dequeue,
-    prime,
-    poll,
-    showError
-  }
+    prime
+  };
+  Object.defineProperty(obj, "value", {
+    streamId: function() {
+      return streamId;
+    }
+  });
+  return obj;
 })();
 
 export default queue;
