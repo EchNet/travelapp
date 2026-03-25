@@ -2,10 +2,12 @@ celery
 celery[redis]
 channels[daphne]
 channels_redis
+dotenv
 django
 djangorestframework
 dj-database-url
 geopy
+googlemaps
 gunicorn
 openai
 psycopg2-binary
