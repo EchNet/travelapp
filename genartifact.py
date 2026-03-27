@@ -6,56 +6,62 @@ import requests
 from dotenv import load_dotenv
 from openai import OpenAI
 
+from wikipedia.connectors import WikipediaApiConnector
+from geom import GeoPoint
+
 # load env
 load_dotenv()
 
 client = OpenAI(api_key=os.environ["OPENAI_API_KEY"])
 
 
-def _get_wikipedia_extract(url):
-  title = url.split("/wiki/")[-1]
-  api_url = f"https://en.wikipedia.org/api/rest_v1/page/summary/{title}"
-
-  headers = {"User-Agent": "travelapp/0.1 (info@ech.net)"}
-
-  r = requests.get(api_url, headers=headers, timeout=5)
-  r.raise_for_status()
-
-  data = r.json()
-  extract = data.get("extract")
-
-  if not extract:
-    raise RuntimeError("No extract found")
-
-  return extract
+def find_points_of_interest(lat, lng):
+  center = GeoPoint(lat, lng)
+  pois = WikipediaApiConnector.get_points_of_interest(center)
+  return pois
 
 
-def _generate_artifact(title, extract):
+def invent_artifact_for_place(place_title, place_description):
   prompt = f"""
-Given a real-world place and its description, invent a SMALL, PORTABLE, IMAGINARY physical artifact tied to its history.
+Given a real-world place and its description, invent a SMALL, PORTABLE, IMAGINARY physical artifact tied to its history.  The name and description should be suggestive of the place (its imaginary origin).   The artifact should be believable and of a familiar type, though fictitious.  It must have a memorable name (alliteration is a plus though optional).  
 
-Place: {title}
+Place: {place_title}
 
 Description:
-{extract}
+{place_description}
 
 Instructions:
-- First identify 2–3 specific, concrete details from the description (materials, tools, setting)
-- Then base the artifact on ONE of those secondary details
+- Identify 2–3 specific, concrete details 
+- Base the artifact on one or more of those details
 
-Rules:
-- Must fit in one hand
-- Must NOT be the main subject
-- Avoid generic names
-- Prefer objects like: clothing, tools, coins, keys, bells, tokens
+Prefer everyday objects like:
+ - Clothing
+ - Jewelry and accessories
+ - Tools, implements, devices
+ - Flags, emblems, coats of arms, ...
+ - "Treasure chest" items: coins, gems, jewels
+ - Works of art: sculptures, paintings
+ - Media: books, DVDs
+ - Musical instruments
 
 Return ONLY valid JSON:
 
 {{
-  "name": "...",
-  "object_type": "...",
-  "rationale": "...",
-  "clues": ["...", "...", "..."]
+  "artifact_name": "...",
+  "artifact_description": "...",
+  "place": "...",
+  "signature_details": ["...", "..."],
+}}
+
+Example:
+{{
+  "artifact_name": "Matanzas Mariner’s Matchsafe",
+  "artifact_description": "A small, palm-sized brass matchsafe engraved with a stylized watchtower and crossed muskets. Inside, a ring of sulfur matches is sealed against moisture, designed for Spanish sentries guarding the narrow inlet. The lid bears faint scoring marks—said to represent ships intercepted at the treacherous crossing—giving the piece a quiet, ominous history tied to vigilance and ambush.",
+  "place": "Fort Matanzas National Monument",
+  "signature_details": [
+    "Spanish coquina watchtower guarding a narrow tidal inlet",
+    "Strategic ambush point for intercepting enemy ships"
+  ]
 }}
 """
 
@@ -71,19 +77,18 @@ Return ONLY valid JSON:
   return json.loads(text[start:end])
 
 
-def generate_from_wikipedia(url):
-  title = url.split("/wiki/")[-1].replace("_", " ")
-  extract = _get_wikipedia_extract(url)
+def generate_artifacts(lat, lng):
+  points_of_interest = find_points_of_interest(lat, lng)
+  if not points_of_interest:
+    print("No points of interest found.")
+    return
+  print(f"Found {len(points_of_interest)} point(s) of interest:")
+  points_of_interest = points_of_interest[:4]
+  for poi in points_of_interest:
+    print(f" * {json.dumps(poi)}")
 
-  print(f"\n=== {title} ===\n")
-  print(extract[:300], "...\n")
 
-  artifact = _generate_artifact(title, extract)
-
-  return artifact
-
-
-# example
 if __name__ == "__main__":
-  url = "https://en.wikipedia.org/wiki/Castillo_de_San_Marcos"
-  print(generate_from_wikipedia(url))
+  lat = 29.690300187395128
+  lng = -81.27517691925429
+  print(generate_artifacts(lat, lng))

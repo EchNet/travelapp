@@ -17,6 +17,7 @@ class WikipediaContentConnector:
                                 "explaintext": True,
                             },
                             headers={"User-Agent": cls.USER_AGENT})
+    response.raise_for_status()
     data = response.json()
     page_info = data["query"]["pages"][str(pageid)]
     return page_info["title"], page_info["extract"]
@@ -37,19 +38,23 @@ class WikipediaContentConnector:
                                   "explaintext": True,
                               },
                               headers={"User-Agent": cls.USER_AGENT})
+      response.raise_for_status()
       data = response.json()
       return data["query"]["pages"][str(pageid)]["extract"]
     else:
       url = cls.HTML_BY_TITLE_URL_FORMAT.format(title)
-      response = requests.get(url, headers={"User-Agent": cls.USER_AGENT})
+      response = requests.get(url, headers=cls.HEADERS)
+      response.raise_for_status()
       return response.text
 
 
 class WikipediaApiConnector:
   API_URL = "https://en.wikipedia.org/w/api.php"
+  USER_AGENT = "ech.net travel app prototype (ech@ech.net)"
+  HEADERS = {"User-Agent": USER_AGENT}
 
   @classmethod
-  def get_points_of_interest(cls, center, radius):
+  def get_points_of_interest(cls, center, radius_in_meters=10000):
 
     def decorate(poi):
       decorated_poi = {}
@@ -57,7 +62,7 @@ class WikipediaApiConnector:
       decorated_poi.update({"poi_id": f"we:{poi['pageid']}"})
       return decorated_poi
 
-    poi_list = cls._query_points_of_interest_in_range_(center, radius)
+    poi_list = cls._query_points_of_interest_in_range_(center, radius_in_meters)
     return [decorate(poi) for poi in poi_list]
 
   @classmethod
@@ -77,7 +82,9 @@ class WikipediaApiConnector:
             "gsradius": radius,  # Radius in meters
             "gslimit": RESULTS_LIMIT,  # Limit number of results
             "format": "json",
-        })
+        },
+        headers=cls.HEADERS)
+    response.raise_for_status()
 
     # Expect JSON.
     return cls._check_response_data_(response.json(), "query", "geosearch")
@@ -110,7 +117,9 @@ class WikipediaApiConnector:
                                 "prop": "categories",
                                 "cllimit": RESULTS_LIMIT,
                                 "format": "json",
-                            })
+                            },
+                            headers=cls.HEADERS)
+    response.raise_for_status()
 
     # Expect JSON.
     category_data = cls._check_response_data_(response.json(), "query", "pages")
