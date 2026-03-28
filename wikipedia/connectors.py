@@ -43,7 +43,7 @@ class WikipediaContentConnector:
       return data["query"]["pages"][str(pageid)]["extract"]
     else:
       url = cls.HTML_BY_TITLE_URL_FORMAT.format(title)
-      response = requests.get(url, headers=cls.HEADERS)
+      response = requests.get(url, headers={"User-Agent": cls.USER_AGENT})
       response.raise_for_status()
       return response.text
 
@@ -54,7 +54,7 @@ class WikipediaApiConnector:
   HEADERS = {"User-Agent": USER_AGENT}
 
   @classmethod
-  def get_points_of_interest(cls, center, radius_in_meters=10000):
+  def get_points_of_interest(cls, center, radius_in_meters=20000):
 
     def decorate(poi):
       decorated_poi = {}
@@ -72,6 +72,8 @@ class WikipediaApiConnector:
     lat = center.lat
     lng = center.lng
 
+    print(f"Querying  {lat} {lng}")
+
     # Make the request.
     response = requests.get(
         cls.API_URL,
@@ -85,6 +87,8 @@ class WikipediaApiConnector:
         },
         headers=cls.HEADERS)
     response.raise_for_status()
+
+    print(f"Got result")
 
     # Expect JSON.
     return cls._check_response_data_(response.json(), "query", "geosearch")

@@ -5,6 +5,7 @@ import json
 import requests
 from dotenv import load_dotenv
 from openai import OpenAI
+from time import sleep
 
 from wikipedia.connectors import WikipediaApiConnector
 from geom import GeoPoint
@@ -83,9 +84,19 @@ def generate_artifacts(lat, lng):
     print("No points of interest found.")
     return
   print(f"Found {len(points_of_interest)} point(s) of interest:")
-  points_of_interest = points_of_interest[:4]
   for poi in points_of_interest:
-    print(f" * {json.dumps(poi)}")
+    print(f" * {poi.get('title')}")
+
+  points_of_interest = points_of_interest[:4]
+
+  for poi in points_of_interest:
+    pageid = poi.get("pageid")
+    if not pageid:
+      raise ValueError("Expected pageid")
+    print(f"{poi.get('title')} : Categories...")
+    categories = WikipediaApiConnector.get_page_categories(pageid)
+    print(json.dumps(categories))
+    sleep(1)
 
 
 if __name__ == "__main__":

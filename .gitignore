@@ -6,6 +6,7 @@ static/
 media/
 dump.rdb
 db.sqlite3
+*.db
 requirements.flag
 .env
 
